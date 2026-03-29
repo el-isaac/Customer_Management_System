@@ -34,44 +34,49 @@
 }
 
 .logo {
+
     -fx-font-weight: bold;
     -fx-font-size: 150px;
     -fx-font-family: "Segoe UI", "Arial Black";
 
-    /* TEXT COLOR BLACK */
-    -fx-text-fill: black;
+    /* SMOOTH CYAN-BLUE GRADIENT */
+    -fx-text-fill: linear-gradient(
+                        to right,
+                        #00bfff,  /* bright cyan */
+                        #0099cc   /* deep blue-cyan */
+                   );
 
-    /* Centering */
+    /* Center alignment */
     -fx-alignment: center;
-    -fx-padding: 40 80 40 80;
 
-    /* INSIDE FRAME = gradient */
-    -fx-background-color: linear-gradient(
-                            to right,
-                            #00ffff,
-                            #00aaff
-                          );
-    -fx-background-radius: 35;
-    -fx-border-radius: 35;
-
-    /* Keep cyan border */
-    -fx-border-color: rgba(0, 255, 255, 0.8);
-    -fx-border-width: 2;
-
-    /* Optional glow */
+    /* SOFT NEON GLOW */
     -fx-effect: dropshadow(
-                    three-pass-box,
-                    rgba(0,255,255,0.9),
-                    22, 0.35, 0, 10
+                    gaussian,
+                    rgba(0,191,255,0.5), /* cyan glow */
+                    15,                  /* radius */
+                    0.4,                 /* spread */
+                    0,
+                    0
                 );
 }
 
+/* Extra subtle glow for depth */
 .label.logo .text {
+
     -fx-fill: linear-gradient(
                 to right,
-                #000010,
-                #000021
-              );
+                #00bfff,
+                #0099cc
+             );
+
+    -fx-effect: dropshadow(
+                    gaussian,
+                    rgba(0,191,255,0.4),
+                    12,
+                    0.4,
+                    0,
+                    0
+                );
 }
 
 

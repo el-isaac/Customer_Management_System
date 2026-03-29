@@ -7,6 +7,9 @@ public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        //Load saved percentage from file
+        Config.loadFromFile();
+
         // Initialize database connection
         DatabaseConnection.setupDatabase();
         SceneManager.init(primaryStage);

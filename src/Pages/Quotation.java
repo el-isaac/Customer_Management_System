@@ -10,6 +10,7 @@ import javafx.geometry.*;
 import javafx.scene.control.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -19,7 +20,9 @@ import java.util.Optional;
 public class Quotation {
     private Scene scene;
     private ComboBox<Item> list_material;
-    private Label lbl_selected, lbl_materialCost, message;
+    private Label lbl_selected, lbl_materialCost, lbl_materialCostAfterPercent, lbl_totalPercentCost;
+    private CheckBox cb;
+
 
     private ObservableList<Item> items = FXCollections.observableArrayList();
     private ObservableList<SelectedItem> selectedItems = FXCollections.observableArrayList();
@@ -57,14 +60,25 @@ public class Quotation {
         content.setSpacing(20);
         content.getStyleClass().add("form-box");
 
+        Label selectMaterialLabel = new Label("Select Material");
+        selectMaterialLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+
+        cb = new CheckBox("Include Percentage (%)");
+        cb.getStyleClass().add("input-field");
+        cb.setOnAction(e -> updateSelectedLabel());
+
+
         list_material = new ComboBox<>(items);
         list_material.getStyleClass().add("input-field");
-        list_material.setPromptText("Select Material");
+        list_material.setPromptText("Material List");
         list_material.setOnAction(e -> selectMaterial());
         lbl_selected = new Label("Selected Items: None");
         lbl_materialCost = new Label("Total Material Cost: $0.00");
+        lbl_totalPercentCost = new Label("+ Percentage : $0.00" );
+        lbl_materialCostAfterPercent = new Label("Total: $0.00");
+        lbl_materialCostAfterPercent.setStyle("-fx-text-fill: #39FF14; -fx-font-weight: bold; -fx-font-size: 18px;");
 
-        content.getChildren().addAll(list_material, lbl_selected, lbl_materialCost);
+        content.getChildren().addAll(selectMaterialLabel ,list_material, lbl_selected, lbl_materialCost, lbl_totalPercentCost,cb, lbl_materialCostAfterPercent);
         content.setAlignment(Pos.TOP_CENTER);
 
         root.setTop(header);
@@ -149,16 +163,39 @@ public class Quotation {
             lbl_materialCost.setText("Total Material Cost: $0.00");
             return;
         }
-
+        BigDecimal percent = cb.isSelected() ? Config.getPercentage() : BigDecimal.ZERO; // get percentage value from config
         StringBuilder sb = new StringBuilder("Selected Items: \n");
         BigDecimal total = BigDecimal.ZERO;
         for(SelectedItem sel : selectedItems){
-            BigDecimal lineTotal = sel.getTotalPrice();
-            total = total.add(lineTotal);
-            sb.append(sel.getItem().getName()).append(" x ").append(sel.getQuantity()).append(" = $").append(lineTotal).append("\n");
+            BigDecimal lineTotal = sel.getTotalPrice();  // before percentage
+           // BigDecimal increased = lineTotal.multiply(BigDecimal.ONE.add(percent)); // add %
+            total = total.add(lineTotal); // accumulate total with increased price
+
+            sb.append(sel.getItem().getName())
+                    .append(" x ")
+                    .append(sel.getQuantity())
+                    .append(" = $")
+                    .append(lineTotal)
+                    .append("\n");
         }
+
+        // Calculate total after adding 25% to the total material cost
+        BigDecimal totalWithPercent = total.multiply(BigDecimal.ONE.add(percent)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalPercent = totalWithPercent.subtract(total); // Calculate just the 25% amount
+
         lbl_selected.setText(sb.toString());
         lbl_materialCost.setText("Total Material Cost: $" + total);
+        //lbl_totalPercentCost.setText((percent.multiply(new BigDecimal("100")).setScale(0)) + "%: +$" + totalPercent);
+
+        if(!cb.isSelected()){
+            lbl_totalPercentCost.setText("Percent: $0.00");
+        }else{
+            lbl_totalPercentCost.setText(
+                    (percent.multiply(new BigDecimal("100")).setScale(0)) + "%: +$" + totalPercent
+            );
+        }
+
+        lbl_materialCostAfterPercent.setText("Total: $" + totalWithPercent);
     }
 
     private void loadMaterials(){

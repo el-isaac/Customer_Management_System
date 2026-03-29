@@ -7,14 +7,11 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.geometry.*;
 
+import java.math.BigDecimal;
+
 public class Setting {
 
     private Scene scene;
-    private ObservableList<String> projectNames;
-
-    private ComboBox<String> cmb_projectNames;
-    private TextField txt_newProject;
-    private Button btnAdd, btnDelete;
 
     public Setting(){
         initializeComponents();
@@ -46,25 +43,41 @@ public class Setting {
         content.setSpacing(20);
         content.getStyleClass().add("form-box");
 
-        // ComboBox to show project names
-        cmb_projectNames = new ComboBox<>();
-        cmb_projectNames.setPromptText("Project Names");
-        cmb_projectNames.getStyleClass().add("input-field");
+        Label lbl_cbValue = new Label("Enter Percentage Value");
+        TextField txt_cbValue = new TextField("");
+        txt_cbValue.getStyleClass().add("input-field");
+        txt_cbValue.setMaxWidth(Double.MAX_VALUE);
+        txt_cbValue.setMaxWidth(100);
+        txt_cbValue.setPromptText("%");
 
-        txt_newProject = new TextField();
-        txt_newProject.setPromptText("New Project Name");
-        txt_newProject.getStyleClass().add("input-field");
+        Button save = new Button("Save");
+        save.getStyleClass().add("button-primary");
+        save.setOnAction(e ->{
+            String input = txt_cbValue.getText().trim();
 
-        btnAdd = new Button("Add");
-        btnAdd.getStyleClass().add("button-success");
-        btnAdd.setOnAction(e -> addProjectNames());
+            try{
+                BigDecimal value = new BigDecimal(input);
 
-        //btn
+                //validate range 0-100
+                if(value.compareTo(BigDecimal.ZERO) < 0 || value.compareTo(new BigDecimal("100")) > 0){
+                    showAlert("Invalid Input", "Please enter a percentage value betweeb 1 and 100.");
+                    return;
+                }
 
-        HBox row = new HBox(10, cmb_projectNames, txt_newProject, btnAdd);
-        row.setAlignment(Pos.CENTER_LEFT);
+                BigDecimal percentageValue = value.divide(new BigDecimal("100"));  // convert 10 -> 0.10
+                Config.setPercentage(percentageValue);
+                showAlert("Success","Percentage updated successfully");
+            }catch(NumberFormatException ex){
+                showAlert("Invalid Input", "Please enter a valid numeric value.");
+            }
+        });
 
-        content.getChildren().addAll(row);
+
+
+        content.getChildren().addAll(lbl_cbValue, txt_cbValue, save);//
+        content.setAlignment(Pos.TOP_LEFT);
+
+
 
         root.setTop(header);
         root.setCenter(content);
@@ -74,25 +87,6 @@ public class Setting {
 
     }
 
-    private void addProjectNames(){
-        if(projectNames == null) return;
-
-        String newName = txt_newProject.getText().trim();
-
-        if(newName.isEmpty()){
-            showAlert("Error", "Project name cannot be empty.");
-            return;
-        }
-
-        if(projectNames.contains(newName)){
-            showAlert("Error", "Project name already exists");
-            return;
-        }
-
-        projectNames.add(newName);
-        txt_newProject.clear();
-        cmb_projectNames.getSelectionModel().select(newName);
-    }
 
     private void showAlert(String title, String msg){
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -100,16 +94,7 @@ public class Setting {
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();
-    }
 
-
-
-    // setter to pass ObservableList from new _project
-    public void setProjectNames(ObservableList<String> projectNames){
-        this.projectNames = projectNames;
-
-        // update ListView to show current names
-        cmb_projectNames.setItems(this.projectNames);
     }
 
 

@@ -227,7 +227,7 @@ public class Statistics {
                 SELECT
                 MONTH(start_date) AS month_no,
                 FORMATDATETIME(start_date, 'MMM') AS month_name,
-                SUM(payment) AS total_payment
+                SUM(actual_cost) AS grossPayment
                 FROM project WHERE start_date IS NOT NULL 
                 GROUP BY MONTH(start_date), FORMATDATETIME(start_date, 'MMM')
                 ORDER BY month_no
@@ -257,9 +257,9 @@ public class Statistics {
             while(rs.next()){
                 String month = rs.getString("month_name");
 
-                BigDecimal totalPayment = rs.getBigDecimal("total_payment");
+                BigDecimal grossPayment = rs.getBigDecimal("grossPayment");
 
-                XYChart.Data<String, Number> data = new XYChart.Data<>(month, totalPayment);
+                XYChart.Data<String, Number> data = new XYChart.Data<>(month, grossPayment);
                 series.getData().add(data);
 
                 //pick color for this bar
@@ -272,7 +272,7 @@ public class Statistics {
                         newNode.setStyle("-fx-bar-fill: " + color + ";" +
                                         "-fx-effect: dropshadow(one-pass-box, rgba(224,247,255,0.35), 8, 0, 0, 2);");
 
-                        Tooltip.install(newNode, new Tooltip(month + " : " + totalPayment));
+                        Tooltip.install(newNode, new Tooltip(month + " : " + grossPayment));
                     }
 
                 });

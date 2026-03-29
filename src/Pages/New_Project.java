@@ -15,6 +15,7 @@ import javafx.scene.layout.*;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 import javafx.animation.PauseTransition;
+import jdk.jfr.Percentage;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -33,10 +34,12 @@ public class New_Project {
     private ComboBox<Item> list_material;
     private ComboBox<Register> cmb_customer;
     private ComboBox<String> cmb_projectType;               // replaced txt_cid
-    private Label lbl_materialCost, message;
+    private Label lbl_materialCost, lbl_materialCostAfterPercent, lbl_totalPercent, message;
     private TableView<Project> tbl_project;
     private ListView<SelectedItem> selectedListView;
     private Project selectedProjectForUpdate = null;
+    private CheckBox cb;
+
 
     private Button btnUpdate;
     private ObservableList<Project> projectList = FXCollections.observableArrayList();
@@ -115,7 +118,8 @@ public class New_Project {
         cmb_projectType.getItems().addAll(
                 "Residential",
                 "Commercial",
-                "Industrial"
+                "Industrial",
+                "Other"
         );
         cmb_projectType.setPromptText("Select Project Type");
         cmb_projectType.getStyleClass().add("input-field");
@@ -183,9 +187,17 @@ public class New_Project {
 
         });
 
+        cb = new CheckBox("Include Percentage (%)");
+        cb.getStyleClass().add("input-field");
+        cb.setOnAction(e ->{
+            updateSelectedLabel();
+            updateGrossPay();
+        });
 
         lbl_materialCost = new Label("Total Material Cost: $0.00");
-
+        lbl_totalPercent = new Label("25%: +$0.00");
+        lbl_materialCostAfterPercent  = new Label("Total: $0.00");
+        lbl_materialCostAfterPercent.setStyle("-fx-text-fill: #39FF14; -fx-font-weight: bold; -fx-font-size: 14px;");
 
         message = new Label();
         message.getStyleClass().add("success-message");
@@ -207,7 +219,7 @@ public class New_Project {
                 new Label("End Date:"), dt_endDate,
                 new Label("Payement"),txt_payment,
                 new Label("Gross Pay"),txt_grossPay,
-                list_material, selectedListView, lbl_materialCost, btn_add, btnUpdate, message
+                list_material, selectedListView, lbl_materialCost, cb,lbl_totalPercent, lbl_materialCostAfterPercent, btn_add, btnUpdate, message
         );
 
 
@@ -318,12 +330,11 @@ public class New_Project {
     private void updateGrossPay(){
 
         BigDecimal totalMaterial =  BigDecimal.ZERO;
+        BigDecimal payment = BigDecimal.ZERO;
 
         for(SelectedItem sel : selectedItems){
             totalMaterial = totalMaterial.add(sel.getTotalPrice());
         }
-
-        BigDecimal payment = BigDecimal.ZERO;
 
         try{
             if(!txt_payment.getText().isEmpty()){
@@ -333,19 +344,46 @@ public class New_Project {
             txt_grossPay.setText("0.00");
             return;
         }
-        grossPay = payment.subtract(totalMaterial);
-       // BigDecimal grossPay = payment.subtract(totalMaterial);
+
+        BigDecimal percent = cb.isSelected() ? Config.getPercentage() : BigDecimal.ZERO;
+
+        BigDecimal totalPercent = BigDecimal.ZERO;
+
+        if(cb.isSelected()){
+            BigDecimal totalWithPercent = totalMaterial.multiply(BigDecimal.ONE.add(percent));
+            totalPercent = totalWithPercent.subtract(totalMaterial);
+        }
+
+        grossPay = payment.subtract(totalMaterial.subtract(totalPercent));
         txt_grossPay.setText(grossPay.setScale(2, RoundingMode.HALF_UP).toString());
     }
 
     private void updateSelectedLabel(){
-
         BigDecimal total = BigDecimal.ZERO;
 
         for(SelectedItem sel : selectedItems){
             total = total.add(sel.getTotalPrice());
         }
+        BigDecimal percent = cb.isSelected() ? Config.getPercentage() : BigDecimal.ZERO; // get percentage value from config
+        StringBuilder sb = new StringBuilder("Selected Items: \n");
+        BigDecimal totalWithPercent = total.multiply(BigDecimal.ONE.add(percent)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalPercent = totalWithPercent.subtract(total);
+
+        lbl_totalPercent.setText("%: +$" + totalPercent);
+
         lbl_materialCost.setText("Total Material Cost: $" + total.setScale(2, BigDecimal.ROUND_HALF_UP));
+
+
+        if(!cb.isSelected()){
+            lbl_totalPercent.setText("Percent: $0.00");
+        }else{
+            lbl_totalPercent.setText(
+                    (percent.multiply(new BigDecimal("100")).setScale(0)) + "%: +$" + totalPercent
+            );
+        }
+
+        lbl_materialCostAfterPercent.setText("Total: $" + totalWithPercent);
+
         updateGrossPay();
     }
 
@@ -666,7 +704,7 @@ public class New_Project {
     }
 
     // search customers by name or ID for the combo box (Register class contains customer details)
-    private void searchCustomersAsync(String keyword){
+  /*  private void searchCustomersAsync(String keyword){
         Task<ObservableList<Register>> task = new Task<>(){
             @Override
             protected ObservableList<Register> call() throws Exception{
@@ -696,7 +734,7 @@ public class New_Project {
         };
         task.setOnSucceeded(e-> cmb_customer.setItems(task.getValue()));
         new Thread(task).start();
-    }
+    }*/
 
     private void deleteProjectAsync(int id) {
         Task<Boolean> task = new Task<>() {
@@ -827,7 +865,7 @@ public class New_Project {
         updateGrossPay();
     }
 
-    private void updatePayment(){
+   /* private void updatePayment(){
         BigDecimal totalMaterial = BigDecimal.ZERO;
         for(SelectedItem sel : selectedItems){
             totalMaterial =  totalMaterial.add(sel.getTotalPrice());
@@ -835,6 +873,7 @@ public class New_Project {
         BigDecimal payment = grossPay.add(totalMaterial);
         txt_payment.setText(payment.setScale(2, RoundingMode.HALF_UP).toString());
     }
+    */
 
     private void loadProjectMaterials(int projectId){
 

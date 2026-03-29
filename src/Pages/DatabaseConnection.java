@@ -25,6 +25,7 @@ public class DatabaseConnection {
                                last_name varchar(50),
                                street varchar(80),
                                house_number varchar(50),
+      
                                city varchar (80),
                                zip varchar(50),
                                contact varchar(20),
