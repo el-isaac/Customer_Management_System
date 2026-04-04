@@ -56,7 +56,7 @@
     -fx-background-radius: 10;
     -fx-border-width: 0;
     -fx-padding: 10px;
-    /* insures there is no 'focus' border that ruins the effect */
+
     -fx-background-insets: 0;
     -fx-faint-focus-color: transparent;
     -fx-focus-color: transparent;
@@ -64,17 +64,17 @@
 
 .form {
     -fx-background-color: -main-color;
-    -fx-background-radius: 10;  /* add this */
+    -fx-background-radius: 10;
     -fx-padding: 10px;
     -fx-border-radius: 10;
 }
 
 .scroll-pane {
-    -fx-background-color: transparent; /* make container transparent */
+    -fx-background-color: transparent;
 }
 
 .scroll-pane .viewport {
-    -fx-background-color: -main-color; /* the actual visible area */
+    -fx-background-color: -main-color;
     -fx-background-radius: 10;
 }
 
@@ -101,7 +101,7 @@
     -fx-padding: 10 18;
     -fx-font-size: 14px;
 
-    /* Neumorphism effect */
+
     -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.4), 8, 0.5, -3, -3),
                 dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0.5, 3, 3);
 }
@@ -119,7 +119,7 @@
         -fx-padding: 10 18;
         -fx-font-size: 14px;
 
-        /* Neumorphism effect */
+
         -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.4), 8, 0.5, -3, -3),
                     dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0.5, 3, 3);
 }
@@ -151,16 +151,16 @@
 }
 
 .button-update {
-   -fx-background-color: linear-gradient(to right, #80cfff, #4da6ff); /* smooth light blue gradient */
+   -fx-background-color: linear-gradient(to right, #80cfff, #4da6ff);
        -fx-background-radius: 12;
        -fx-padding: 10 20;
 
-       /* Soft neumorphic shadows */
+
        -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.28), 8, 0.5, -3, -3),
                    dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0.5, 3, 3);
 }
 .button-update:hover {
-    -fx-background-color: linear-gradient(to right, #99d9ff, #5db3ff); /* slightly lighter on hover */
+    -fx-background-color: linear-gradient(to right, #99d9ff, #5db3ff);
     -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.32), 9, 0.5, -3, -3),
                 dropshadow(gaussian, rgba(0,0,0,0.27), 9, 0.5, 3, 3);
 }
@@ -237,7 +237,7 @@
 .remove-btn:hover{
     -fx-text-fill: #ff4d4d;
 }
-/* Base ListView */
+
 .list-view {
     -fx-background-color: -main-color;
     -fx-background-radius: 10;
@@ -269,7 +269,7 @@
     -fx-text-fill: #000000;
 }
 
-/* REMOVE selection highlight completely */
+
 .list-cell:filled:selected,
 .list-cell:filled:selected:hover,
 .list-view:focused .list-cell:filled:selected {
@@ -278,7 +278,6 @@
     -fx-text-fill: #000000;
 }
 
-/* ALSO remove odd/even row coloring (important!) */
 .list-cell:odd,
 .list-cell:even {
     -fx-background-color: transparent;
@@ -286,12 +285,12 @@
 
 .success-message {
     -fx-background-color: transparent;       /* base light color */
-    -fx-background-radius: 15;           /* rounded corners */
-    -fx-padding: 15 20;                  /* spacing inside */
+    -fx-background-radius: 15;
+    -fx-padding: 15 20;
 
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #E6C200;             /* green accent for success */
+    -fx-text-fill: #E6C200;
 }
 
 .total-label{
@@ -308,7 +307,7 @@
     -fx-background-radius: 10;
     -fx-border-width: 0;
     -fx-padding: 10px;
-    /* insures there is no 'focus' border that ruins the effect */
+
     -fx-background-insets: 0;
     -fx-faint-focus-color: transparent;
     -fx-focus-color: transparent;
