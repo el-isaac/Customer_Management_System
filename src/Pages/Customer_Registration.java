@@ -31,17 +31,20 @@ public class Customer_Registration {
 
     private void initComponents() {
         BorderPane root = new BorderPane();
-        root.getStyleClass().add("root-pane");
+        root.getStyleClass().add("root");
         root.setPadding(new Insets(20));
 
         // ---------- TOP BAR ----------
         HBox topBar = new HBox(20);
-        topBar.getStyleClass().add("top-bar");
+        topBar.getStyleClass().add("primary");
+        NeumorphismUtil.apply(topBar, false);
         topBar.setAlignment(Pos.CENTER_LEFT);
-        topBar.setPadding(new Insets(15));
+        topBar.setPadding(new Insets(20));
 
         Button backBtn = new Button("← Home");
-        backBtn.getStyleClass().add("button-primary"); // uses existing CSS
+        backBtn.getStyleClass().add("back-button");
+        //NeumorphismUtil.apply(backBtn, true);// uses existing CSS
+
         backBtn.setOnAction(e -> {
             SceneManager.showScene(new HomePage().getScene());
         });
@@ -50,6 +53,7 @@ public class Customer_Registration {
         title.getStyleClass().add("page-title");
 
         txt_search = createTextField("Search by name or last name...");
+        NeumorphismUtil.apply(txt_search, true);
         txt_search.setMaxWidth(300);
         txt_search.setMinWidth(200);
         txt_search.textProperty().addListener((obs, oldValue, newValue) ->{
@@ -63,11 +67,14 @@ public class Customer_Registration {
         root.setTop(topBar);
 
         // ---------- LEFT FORM ----------
-        VBox formBox = new VBox(15);
-        formBox.getStyleClass().add("panel");
-        formBox.setPadding(new Insets(30));
+        VBox formBox = new VBox(10);
+        formBox.getStyleClass().add("form");
+        formBox.setPadding(new Insets(20));
         formBox.setPrefWidth(350);
+        //formBox.setMinHeight();
+       // NeumorphismUtil.apply(formBox, false);
         //formBox.setMaxWidth(Double.MAX_VALUE);
+
 
         txt_name = createTextField("First Name...");
         txt_lastName = createTextField("Last Name...");
@@ -112,16 +119,16 @@ public class Customer_Registration {
         });
 
         message = new Label("");
-        message.getStyleClass().add("message-label");
+        message.getStyleClass().add("success-message");
 
         HBox buttonBox = new HBox(15);
-        buttonBox.setAlignment(Pos.CENTER_LEFT);
+        buttonBox.setAlignment(Pos.CENTER);
 
         // Use existing CSS classes: primary, secondary, danger
-        Button btn_add = createActionButton("Register", "primary");
+        Button btn_add = createActionButton("Register", "save");
         btn_add.setOnAction(e -> handleRegister());
 
-        Button btn_update = createActionButton("Update", "secondary");
+        Button btn_update = createActionButton("Update", "update");
         btn_update.setOnAction(e -> handleUpdate());
 
         Button btn_delete = createActionButton("Delete", "danger");
@@ -144,7 +151,8 @@ public class Customer_Registration {
         // wrap form in ScrollPane to keep usable at small heights
         ScrollPane formScroll = new ScrollPane(formBox);
         formScroll.setFitToWidth(true);
-        formScroll.getStyleClass().add("panel");
+        formScroll.getStyleClass().add("scroll-pane");
+        NeumorphismUtil.apply(formScroll, false);
         formScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         formScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         formScroll.setMaxWidth(Double.MAX_VALUE);
@@ -152,6 +160,8 @@ public class Customer_Registration {
         // right table
         tbl_customer = new TableView<>();
         tbl_customer.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tbl_customer.getStyleClass().add("table-view");
+        NeumorphismUtil.apply(tbl_customer, true);
 
         TableColumn<Register, Integer> idCol = new TableColumn<>("CID");
         idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
@@ -221,8 +231,9 @@ public class Customer_Registration {
 
     private TextField createTextField(String prompt) {
         TextField tf = new TextField();
+        NeumorphismUtil.apply(tf, true);
         tf.setPromptText(prompt);
-        tf.getStyleClass().add("input-field");
+        tf.getStyleClass().add("primary");
         tf.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(tf, Priority.ALWAYS);
         return tf;
@@ -230,6 +241,7 @@ public class Customer_Registration {
 
     private Button createActionButton(String text, String styleClass) {
         Button btn = new Button(text);
+        NeumorphismUtil.apply(btn, false);
         btn.getStyleClass().add("button-" + styleClass); // matches styles.css
         return btn;
     }

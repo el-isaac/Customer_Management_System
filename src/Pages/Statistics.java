@@ -29,27 +29,30 @@ public class Statistics {
 
     private void initializeComponents(){
         BorderPane root = new BorderPane();
-        root.getStyleClass().add("root-pane");
+        root.getStyleClass().add("root");
         root.setPadding(new Insets(20));
 
         HBox header = new HBox(20);
         header.setPadding(new Insets(15));
         header.setAlignment(Pos.CENTER_LEFT);
+        header.getStyleClass().add("primary");
+        NeumorphismUtil.apply(header, false);
 
         Label title = new Label("Statistics");
         title.getStyleClass().add("page-title");
 
         Button btnBack = new Button("← Home");
-        btnBack.getStyleClass().add("button-primary");
+        btnBack.getStyleClass().add("back-button");
         btnBack.setOnAction(e ->{
             SceneManager.showScene(new HomePage().getScene());
         });
 
         VBox content = new VBox();
         content.setPadding(new Insets(20));
-        content.getStyleClass().add("form-box");
+        content.getStyleClass().add("primary");
         content.setAlignment(Pos.TOP_CENTER);
-
+        content.getStyleClass().add("primary");
+        NeumorphismUtil.apply(content, true);
 
         header.getChildren().addAll(btnBack, title);
 
@@ -120,7 +123,8 @@ public class Statistics {
         card.setAlignment(Pos.CENTER);
         card.setPadding(new Insets(20));
         card.setPrefSize(150,150);
-        card.getStyleClass().add("dashboard-card");
+        NeumorphismUtil.apply(card, false);
+        card.getStyleClass().add("card");
 
         Label lblTitle = new Label(title);
         lblTitle.getStyleClass().add("card-title");
@@ -220,6 +224,7 @@ public class Statistics {
         barChart.setLegendVisible(false);
         barChart.setAnimated(false);
         barChart.getStyleClass().add("bar-chart");
+        NeumorphismUtil.apply(barChart, true);
 
         XYChart.Series<String, Number> series = new XYChart.Series<>();
 
@@ -239,18 +244,18 @@ public class Statistics {
             ResultSet rs = pst.executeQuery();
 
             String[] colors = {
-                    "#00ffff", // cyan
-                    "#7fffd4", // aquamarine
-                    "#ff6ec7", // pink neon
-                    "#ffcc00", // bright yellow
-                    "#ff4500", // orange-red
-                    "#00ff7f", // spring green
-                    "#1e90ff",  // dodger blue
-                    "#ff00ff", // magenta
-                    "#32cd32", // lime green
-                    "#ff1493", // deep pink
-                    "#00ced1", // dark turquoise
-                    "#ffd700"  // gold
+                    "#A8D5BA", // soft green
+                    "#F6C8C6", // soft pink
+                    "#FFD6A5", // soft peach
+                    "#A0C4FF", // soft blue
+                    "#FFE5B4", // light yellow
+                    "#BDB2FF", // lavender
+                    "#FFAAA5", // muted coral
+                    "#CDB4DB", // soft purple
+                    "#FFC6FF", // light magenta
+                    "#D0F4DE", // mint
+                    "#FFDAC1", // light salmon
+                    "#B5EAEA"  // soft cyan
             };
             int colorIndex = 0;
 

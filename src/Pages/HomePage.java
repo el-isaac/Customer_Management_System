@@ -10,6 +10,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
+import javafx.scene.shape.SVGPath;
 
 
 import java.sql.Connection;
@@ -31,19 +32,20 @@ public class HomePage {
         root.setPadding(new Insets(20));
 
         // ---------- TOP NAVBAR ----------
-        HBox navbar = new HBox();
-        navbar.getStyleClass().add("navbar");
-        navbar.setPadding(new Insets(15));
-        navbar.setAlignment(Pos.CENTER_LEFT);
+        HBox topBar = new HBox();
+        topBar.getStyleClass().add("primary");
+        NeumorphismUtil.apply(topBar, false);
+        topBar.setPadding(new Insets(15));
+        topBar.setAlignment(Pos.CENTER_LEFT);
 
         Label title = new Label("⚡ TI Electric");
-        title.getStyleClass().add("navbar-title");
-        navbar.getChildren().add(title);
-        root.setTop(navbar);
+        title.getStyleClass().add("page-title");
+        topBar.getChildren().add(title);
+        root.setTop(topBar);
 
         // ---------- SIDEBAR ----------
         VBox sidebar = new VBox(15);
-        sidebar.getStyleClass().add("sidebar");
+        sidebar.getStyleClass().add("primary");
         sidebar.setPadding(new Insets(20));
         sidebar.setPrefWidth(200);
         sidebar.setMinWidth(200);
@@ -115,10 +117,9 @@ public class HomePage {
             SceneManager.showScene(new Manage_Materials().getScene());
         });
 
-
-
         Label lbl_company = new Label("TI⚡Electric");
         lbl_company.getStyleClass().add("logo");
+        NeumorphismUtil.apply(lbl_company, true);
         HBox companyTitleContainer = new HBox(30);
         companyTitleContainer.setPadding(new Insets(30));
         companyTitleContainer.setAlignment(Pos.CENTER);
@@ -144,11 +145,16 @@ public class HomePage {
 
         VBox title_cardsContainer = new VBox(cardsContainer, companyTitleContainer);
 
+
+
         HBox content = new HBox(20,sidebar, title_cardsContainer);
         content.setPadding(new Insets(20));
         content.setFillHeight(true);
-
         root.setCenter(content);
+
+        Label developerName = new Label("Developed by Elham Isaac");
+        developerName.getStyleClass().add("developer-label");
+        root.setBottom(developerName);
 
         scene = new Scene(root);
         scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
@@ -175,6 +181,7 @@ public class HomePage {
 
     private Button createSidebarButton(String text) {
         Button btn = new Button(text);
+        NeumorphismUtil.apply(btn, false);
         btn.setMaxWidth(Double.MAX_VALUE);
         btn.getStyleClass().add("sidebar-button");
         return btn;
@@ -182,20 +189,21 @@ public class HomePage {
 
     private VBox createCard(String title) {
         VBox card = new VBox(10);
+        NeumorphismUtil.apply(card, false);
         card.setAlignment(Pos.CENTER);
         card.setPadding(new Insets(20));
         card.setPrefSize(100, 100);
-        card.getStyleClass().add("dashboard-card");
+        card.getStyleClass().add("card");
 
         Label lblTitle = new Label(title);
-        lblTitle.getStyleClass().add("card-title");
+        //lblTitle.getStyleClass().add("card");
         card.getChildren().add(lblTitle);
         return card;
     }
 
     private Label createCardNumber() {
         Label lbl = new Label("0");
-        lbl.getStyleClass().add("card-number");
+        //lbl.getStyleClass().add("card");
         return lbl;
     }
 

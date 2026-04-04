@@ -57,17 +57,19 @@ public class New_Project {
     private void initializeComponents() {
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(20));
-        root.getStyleClass().add("root-pane");
+        root.getStyleClass().add("root");
 
         // Header
         HBox header = new HBox(20);
-        header.getStyleClass().add("header");
+        NeumorphismUtil.apply(header, false);
+        header.getStyleClass().add("primary");
         Button btn_home = new Button("← Home");
-        btn_home.getStyleClass().add("button-primary");
+        btn_home.getStyleClass().add("back-button");
         btn_home.setOnAction(e -> {
             SceneManager.showScene(new HomePage().getScene());
         });
         txt_search = createTextField("Search Projects by name, c.name, type...");
+        NeumorphismUtil.apply(txt_search, true);
         txt_search.setMaxWidth(400);
         txt_search.setMinWidth(300);
         txt_search.textProperty().addListener((obs, oldValue, newValue) ->{
@@ -89,16 +91,18 @@ public class New_Project {
 
         // Left form
         VBox form = new VBox(15);
-        form.getStyleClass().add("panel");
-        form.setPadding(new Insets(30));
+        form.getStyleClass().add("form");
+        //form.setPadding(new Insets(5));
         form.setMaxWidth(350);
         VBox.setVgrow(form, Priority.ALWAYS);
+        NeumorphismUtil.apply(form, false);
 
         txt_projectName = createTextField("Enter Project Name");
         // replace Customer ID text field with ComboBox of customers
         cmb_customer = new ComboBox<>(customers);
+        NeumorphismUtil.apply(cmb_customer, false);
         cmb_customer.setPromptText("Select Customer");
-        cmb_customer.getStyleClass().add("input-field");
+        cmb_customer.getStyleClass().add("primary");
         cmb_customer.setMaxWidth(Double.MAX_VALUE);
 
         cmb_customer.setConverter(new StringConverter<Register>(){
@@ -115,6 +119,7 @@ public class New_Project {
         });
 
         cmb_projectType = new ComboBox<>();
+        NeumorphismUtil.apply(cmb_projectType, false);
         cmb_projectType.getItems().addAll(
                 "Residential",
                 "Commercial",
@@ -122,14 +127,16 @@ public class New_Project {
                 "Other"
         );
         cmb_projectType.setPromptText("Select Project Type");
-        cmb_projectType.getStyleClass().add("input-field");
+        cmb_projectType.getStyleClass().add("primary");
         cmb_projectType.setMaxWidth(Double.MAX_VALUE);
 
         txt_location = createTextField("Project Location");
         dt_startDate = new DatePicker();
         dt_endDate = new DatePicker();
-        dt_startDate.getStyleClass().add("input-field");
-        dt_endDate.getStyleClass().add("input-field");
+        dt_startDate.getStyleClass().add("date-picker");
+        NeumorphismUtil.apply(dt_startDate, true);
+        NeumorphismUtil.apply(dt_endDate, true);
+        dt_endDate.getStyleClass().add("date-picker");
         dt_startDate.setMaxWidth(Double.MAX_VALUE);
         dt_endDate.setMaxWidth(Double.MAX_VALUE);
         txt_grossPay= createTextField("Gross Pay $");
@@ -150,11 +157,13 @@ public class New_Project {
         });
 
         list_material = new ComboBox<>(items);
-        list_material.getStyleClass().add("input-field");
+        list_material.getStyleClass().add("list-view");
         list_material.setPromptText("Select Material");
+        NeumorphismUtil.apply(list_material, false);
         list_material.setOnAction(e -> selectMaterial());
         selectedListView = new ListView<>(selectedItems);
-        selectedListView.getStyleClass().add("selected-items-list-view");
+        NeumorphismUtil.apply(selectedListView, true);
+        selectedListView.getStyleClass().add("list-view");
         selectedListView.setPrefHeight(150);
         selectedListView.setMinHeight(100);
 
@@ -173,7 +182,8 @@ public class New_Project {
                                     " = $" + item.getTotalPrice()
                     );
                     Button removeBtn = new Button("❌");
-                    removeBtn.getStyleClass().add("selected-remove-btn");
+                    NeumorphismUtil.apply(removeBtn, false);
+                    removeBtn.getStyleClass().add("remove-btn");
                     removeBtn.setOnAction(e ->{
                         selectedItems.remove(item);
                         updateSelectedLabel();
@@ -188,28 +198,36 @@ public class New_Project {
         });
 
         cb = new CheckBox("Include Percentage (%)");
-        cb.getStyleClass().add("input-field");
+        cb.getStyleClass().add("primary");
+        NeumorphismUtil.apply(cb, false);
         cb.setOnAction(e ->{
             updateSelectedLabel();
             updateGrossPay();
         });
 
         lbl_materialCost = new Label("Total Material Cost: $0.00");
+        lbl_materialCost.getStyleClass().add("label");
         lbl_totalPercent = new Label("25%: +$0.00");
         lbl_materialCostAfterPercent  = new Label("Total: $0.00");
-        lbl_materialCostAfterPercent.setStyle("-fx-text-fill: #39FF14; -fx-font-weight: bold; -fx-font-size: 14px;");
+        lbl_materialCostAfterPercent.getStyleClass().add("total-label");
+        NeumorphismUtil.apply(lbl_materialCostAfterPercent, false);
 
         message = new Label();
         message.getStyleClass().add("success-message");
 
+        HBox buttonsBox = new HBox(10);
+        buttonsBox.setAlignment(Pos.CENTER);
+
         Button btn_add = new Button("Confirm");
-        btn_add.getStyleClass().add("button-success");
+        btn_add.getStyleClass().add("button-save");
         btn_add.setOnAction(e -> addProjectAction());
 
         btnUpdate = new Button("Update");
-        btnUpdate.getStyleClass().add("button-primary");
+        btnUpdate.getStyleClass().add("button-update");
         btnUpdate.setDisable(true);
         btnUpdate.setOnAction(e -> handleUpdate());
+
+        buttonsBox.getChildren().addAll(btn_add, btnUpdate);
 
 
 
@@ -217,9 +235,9 @@ public class New_Project {
                 txt_projectName, cmb_customer, cmb_projectType, txt_location,
                 new Label("Start Date:"), dt_startDate,
                 new Label("End Date:"), dt_endDate,
-                new Label("Payement"),txt_payment,
+                new Label("Payment"),txt_payment,
                 new Label("Gross Pay"),txt_grossPay,
-                list_material, selectedListView, lbl_materialCost, cb,lbl_totalPercent, lbl_materialCostAfterPercent, btn_add, btnUpdate, message
+                list_material, selectedListView, lbl_materialCost, cb,lbl_totalPercent, lbl_materialCostAfterPercent, buttonsBox, message
         );
 
 
@@ -227,17 +245,20 @@ public class New_Project {
 
         // wrap form in a ScrollPane so it remains usable on small heights
         ScrollPane formScroll = new ScrollPane(form);
+        NeumorphismUtil.apply(formScroll, false);
         formScroll.setFitToWidth(true);
         formScroll.setFitToHeight(true);
         formScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         formScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         formScroll.setMaxWidth(Double.MAX_VALUE);
-        formScroll.getStyleClass().add("panel");
+        formScroll.getStyleClass().add("primary");
 
         root.setLeft(formScroll);
 
         // Right table
         tbl_project = new TableView<>();
+        NeumorphismUtil.apply(tbl_project, true);
+        tbl_project.getStyleClass().add("table-view");
         tbl_project.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         setupProjectTable();
         loadProjectTableAsync();
@@ -272,7 +293,8 @@ public class New_Project {
     private TextField createTextField(String prompt) {
         TextField tf = new TextField();
         tf.setPromptText(prompt);
-        tf.getStyleClass().add("input-field");
+        tf.getStyleClass().add("primary");
+        NeumorphismUtil.apply(tf, true);
         tf.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(tf, Priority.ALWAYS);
         return tf;
@@ -444,7 +466,7 @@ public class New_Project {
         cmb_projectType.getSelectionModel().clearSelection();
         txt_location.clear();
         txt_grossPay.setText("0");
-        txt_payment.setText("0");
+        txt_payment.setPromptText("0");
         selectedItems.clear();
         updateSelectedLabel();
         dt_startDate.setValue(null);
@@ -1079,7 +1101,6 @@ public class New_Project {
 
     }
 
-
     private boolean deleteProject(int projectId){
         try(Connection conn = DatabaseConnection.getConnection();
             PreparedStatement pst = conn.prepareStatement("DELETE FROM project WHERE project_id = ?")){
@@ -1093,7 +1114,6 @@ public class New_Project {
             return false;
         }
     }
-
 
     private void formatAsCurrency(TableColumn<Project, BigDecimal> column) {
         column.setCellFactory(col -> new TableCell<>() {
@@ -1109,7 +1129,6 @@ public class New_Project {
         });
     }
 
-
     private void showAlert(String title, String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
@@ -1117,8 +1136,6 @@ public class New_Project {
         alert.setContentText(msg);
         alert.showAndWait();
     }
-
-
 
     public Scene getScene() {
         return scene;

@@ -37,13 +37,14 @@ public class Manage_Materials {
         HBox topBar = new HBox(20);
         topBar.setPadding(new Insets(10));
         topBar.setAlignment(Pos.CENTER_LEFT);
-        topBar.getStyleClass().add("navbar");
+        topBar.getStyleClass().add("primary");
+        NeumorphismUtil.apply(topBar, false);
 
         Label title = new Label("Manage Materials");
-        title.getStyleClass().add("navbar-title");
+        title.getStyleClass().add("page-title");
 
         Button btnHome = new Button("← Home");
-        btnHome.getStyleClass().add("button-primary");
+        btnHome.getStyleClass().add("back-button");
         btnHome.setOnAction(e -> {
             SceneManager.showScene(new HomePage().getScene());
         });
@@ -66,8 +67,9 @@ public class Manage_Materials {
         VBox form = new VBox(15);
         form.setPadding(new Insets(30));
         form.setPrefWidth(350);
-        form.getStyleClass().add("panel");
+        form.getStyleClass().add("primary");
         VBox.setVgrow(form, Priority.ALWAYS);
+        NeumorphismUtil.apply(form, false);
 
         txt_name = createTextField("Material Name");
         txt_type = createTextField("Type");
@@ -75,18 +77,19 @@ public class Manage_Materials {
         txt_price = createTextField("Unit Price $");
 
         HBox buttonBar = new HBox(10);
+        buttonBar.setAlignment(Pos.CENTER);
         Button btnAdd = new Button("Add");
         Button btnUpdate = new Button("Update");
         Button btnDelete = new Button("Delete");
 
-        btnAdd.getStyleClass().add("button-primary");
-        btnUpdate.getStyleClass().add("button-secondary");
-        btnDelete.getStyleClass().add("button-danger"); // You can add .button-danger to CSS
+        btnAdd.getStyleClass().add("button-save");
+        btnUpdate.getStyleClass().add("button-update");
+        btnDelete.getStyleClass().add("button-danger");
 
         buttonBar.getChildren().addAll(btnAdd, btnUpdate, btnDelete);
 
         message = new Label();
-        message.getStyleClass().add("label-value");
+        message.getStyleClass().add("success-message");
 
         form.getChildren().addAll(txt_name, txt_type, txt_quantity, txt_price, buttonBar, message);
 
@@ -95,6 +98,7 @@ public class Manage_Materials {
         table.setPrefWidth(600);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.getStyleClass().add("table-view");
+        NeumorphismUtil.apply(table, true);
 
         TableColumn<Material, Integer> idCol = new TableColumn<>("ID");
         idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
@@ -156,7 +160,8 @@ public class Manage_Materials {
 
     private TextField createTextField(String prompt) {
         TextField tf = new TextField();
-        tf.getStyleClass().add("input-field");
+        tf.getStyleClass().add("primary");
+        NeumorphismUtil.apply(tf, true);
         tf.setPromptText(prompt);
         return tf;
     }

@@ -19,39 +19,44 @@ public class Setting {
 
     private void initializeComponents(){
         BorderPane root = new BorderPane();
-        root.getStyleClass().add("root-pane");
+        root.getStyleClass().add("root");
         root.setPadding(new Insets(20));
 
         HBox header = new HBox(20);
         header.setPadding(new Insets(15));
         header.setAlignment(Pos.CENTER_LEFT);
+        header.getStyleClass().add("primary");
+        NeumorphismUtil.apply(header, false);
 
         Label title = new Label("Setting");
         title.getStyleClass().add("page-title");
 
 
         Button btnBack = new Button("← Home");
-        btnBack.getStyleClass().add("button-primary");
+        btnBack.getStyleClass().add("back-button");
         btnBack.setOnAction(e ->{
             SceneManager.showScene(new HomePage().getScene());
         });
 
         header.getChildren().addAll(btnBack, title);
 
-        VBox content = new VBox();
+        VBox content = new VBox(15);
         content.setPadding(new Insets(20));
         content.setSpacing(20);
-        content.getStyleClass().add("form-box");
+        content.getStyleClass().add("primary");
+        NeumorphismUtil.apply(content, true);
 
-        Label lbl_cbValue = new Label("Enter Percentage Value");
+        Label lbl_cbValue = new Label("Edit Percentage Value");
+        lbl_cbValue.getStyleClass().add("section-label");
         TextField txt_cbValue = new TextField("");
-        txt_cbValue.getStyleClass().add("input-field");
+        txt_cbValue.getStyleClass().add("primary");
+        NeumorphismUtil.apply(txt_cbValue, true);
         txt_cbValue.setMaxWidth(Double.MAX_VALUE);
         txt_cbValue.setMaxWidth(100);
         txt_cbValue.setPromptText("%");
 
         Button save = new Button("Save");
-        save.getStyleClass().add("button-primary");
+        save.getStyleClass().add("button-save");
         save.setOnAction(e ->{
             String input = txt_cbValue.getText().trim();
 
@@ -60,7 +65,7 @@ public class Setting {
 
                 //validate range 0-100
                 if(value.compareTo(BigDecimal.ZERO) < 0 || value.compareTo(new BigDecimal("100")) > 0){
-                    showAlert("Invalid Input", "Please enter a percentage value betweeb 1 and 100.");
+                    showAlert("Invalid Input", "Please enter a percentage value between 1 and 100.");
                     return;
                 }
 
@@ -75,7 +80,7 @@ public class Setting {
 
 
         content.getChildren().addAll(lbl_cbValue, txt_cbValue, save);//
-        content.setAlignment(Pos.TOP_LEFT);
+        content.setAlignment(Pos.TOP_CENTER);
 
 
 

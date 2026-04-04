@@ -34,19 +34,22 @@ public class Inventory {
         HBox header = new HBox(20);
         header.setPadding(new Insets(15));
         header.setAlignment(Pos.CENTER_LEFT);
+        NeumorphismUtil.apply(header, false);
+        header.getStyleClass().add("primary");
 
         Label title = new Label("Inventory");
         title.getStyleClass().add("page-title");
 
         Button btnBack = new Button("← Home");
-        btnBack.getStyleClass().add("button-primary");
+        btnBack.getStyleClass().add("back-button");
         btnBack.setOnAction(e ->{
             SceneManager.showScene(new HomePage().getScene());
         });
 
         txt_search = new TextField();
         txt_search.setPromptText("Search by name or type...");
-        txt_search.getStyleClass().add("input-field");
+        txt_search.getStyleClass().add("primary");
+        NeumorphismUtil.apply(txt_search, true);
         txt_search.setMaxWidth(300);
         txt_search.setMinWidth(200);
         txt_search.textProperty().addListener((observable, oldValue, newValue) ->{
@@ -60,7 +63,8 @@ public class Inventory {
 
         VBox content = new VBox();
         content.setPadding(new Insets(20));
-        content.getStyleClass().add("form-box");
+        content.getStyleClass().add("primary");
+        NeumorphismUtil.apply(content, true);
 
         table = new TableView<>();
         table.setPrefHeight(1350);

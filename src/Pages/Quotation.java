@@ -36,52 +36,58 @@ public class Quotation {
     private void initializeComponents(){
 
         BorderPane root = new BorderPane();
-        root.getStyleClass().add("root-pane");
+        root.getStyleClass().add("root");
         root.setPadding(new Insets(20));
 
-        HBox header = new HBox(20);
-        header.setPadding(new Insets(15));
-        header.setAlignment(Pos.CENTER_LEFT);
+        HBox topBar = new HBox(20);
+        topBar.getStyleClass().add("primary");
+        NeumorphismUtil.apply(topBar, false);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.setPadding(new Insets(20));
 
         Label title = new Label("Quotation");
         title.getStyleClass().add("page-title");
 
 
         Button btnBack = new Button("← Home");
-        btnBack.getStyleClass().add("button-primary");
+        btnBack.getStyleClass().add("back-button");
         btnBack.setOnAction(e->{
           SceneManager.showScene(new HomePage().getScene());
         });
 
-        header.getChildren().addAll(btnBack, title);
+        topBar.getChildren().addAll(btnBack, title);
 
-        VBox  content = new VBox();
-        content.setPadding(new Insets(20));
+        VBox  content = new VBox(10);
+        content.setPadding(new Insets(3));
         content.setSpacing(20);
-        content.getStyleClass().add("form-box");
+        content.getStyleClass().add("primary");
+        NeumorphismUtil.apply(content, true);
 
         Label selectMaterialLabel = new Label("Select Material");
-        selectMaterialLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        selectMaterialLabel.getStyleClass().add("section-label");
 
         cb = new CheckBox("Include Percentage (%)");
-        cb.getStyleClass().add("input-field");
+        cb.getStyleClass().add("primary");
+        NeumorphismUtil.apply(cb, false);
         cb.setOnAction(e -> updateSelectedLabel());
 
 
         list_material = new ComboBox<>(items);
-        list_material.getStyleClass().add("input-field");
+        NeumorphismUtil.apply(list_material, false);
+        list_material.getStyleClass().add("list-view");
         list_material.setPromptText("Material List");
         list_material.setOnAction(e -> selectMaterial());
         lbl_selected = new Label("Selected Items: None");
         lbl_materialCost = new Label("Total Material Cost: $0.00");
         lbl_totalPercentCost = new Label("+ Percentage : $0.00" );
         lbl_materialCostAfterPercent = new Label("Total: $0.00");
-        lbl_materialCostAfterPercent.setStyle("-fx-text-fill: #39FF14; -fx-font-weight: bold; -fx-font-size: 18px;");
+        lbl_materialCostAfterPercent.getStyleClass().add("total-label");
+        NeumorphismUtil.apply(lbl_materialCostAfterPercent, false);
 
         content.getChildren().addAll(selectMaterialLabel ,list_material, lbl_selected, lbl_materialCost, lbl_totalPercentCost,cb, lbl_materialCostAfterPercent);
         content.setAlignment(Pos.TOP_CENTER);
 
-        root.setTop(header);
+        root.setTop(topBar);
         root.setCenter(content);
 
         loadMaterials();
@@ -90,28 +96,6 @@ public class Quotation {
 
 
     }
-
-    /*private void selectMaterial(){
-        Item selected = list_material.getSelectionModel().getSelectedItem();
-        if(selected == null ) return;
-
-        TextInputDialog dialog = new TextInputDialog("1");
-        dialog.setHeaderText("Enter quantity for " + selected.getName());
-        Optional<String> result = dialog.showAndWait();
-
-        result.ifPresent(q -> {
-            try{
-                int quantity = Integer.parseInt(q);
-                if(quantity > 0){
-                    selectedItems.add(new SelectedItem(selected, quantity));
-                    updateSelectedLabel();
-                }
-            }catch(NumberFormatException ex){
-                showAlert("Invalid Quantity", "Please enter a valid number for number.");
-            }
-        });
-        Platform.runLater(() -> list_material.getSelectionModel().clearSelection());
-    }*/
 
     private void selectMaterial(){
         Item selected = list_material.getSelectionModel().getSelectedItem();
