@@ -4,8 +4,8 @@
 
 
 .root{
-    -main-color: #E0E5EC;
-    -accent-color: #4D5D7E;
+    -main-color: #EDEFF2;
+    -accent-color: #FFFFFF;
     -title-color: black;
     -input-color: #E0E5EC;
 
@@ -39,7 +39,7 @@
     -fx-focus-color: transparent;
 }
 .card:hover{
-     -fx-background-color: linear-gradient(to right, #0b3d91, #001f3f);
+     -fx-background-color: linear-gradient(to right, #8bafca, #0b3d91 );
 }
 .card:hover .label{
       -fx-text-fill: linear-gradient(to right, #00ffff, #0088ff);
@@ -51,11 +51,13 @@
     -fx-font-size: 150px;
     -fx-font-weight: bold;
 }
+
 .primary{
     -fx-background-color: -main-color;
     -fx-background-radius: 10;
     -fx-border-width: 0;
     -fx-padding: 10px;
+    -fx-prompt-text-fill: gray;
 
     -fx-background-insets: 0;
     -fx-faint-focus-color: transparent;
@@ -69,12 +71,21 @@
     -fx-border-radius: 10;
 }
 
-.scroll-pane {
+.scroll-pane{
+    -fx-background-color: -main-color;
+}
+
+.scroll-pane .scroll-bar:vertical,
+.scroll-pane .scroll-bar:horizontal{
     -fx-background-color: transparent;
 }
 
-.scroll-pane .viewport {
-    -fx-background-color: -main-color;
+.scroll-pane .viewport{
+    -fx-background-color: transparent;
+}
+
+.scroll-pane .scroll-bar .thumb{
+    -fx-background-color: #8bafca;
     -fx-background-radius: 10;
 }
 
@@ -89,7 +100,7 @@
     -fx-focus-color: transparent;
 }
 .sidebar-button:hover {
-   -fx-background-color: linear-gradient(to right, #0b3d91, #001f3f);
+   -fx-background-color: linear-gradient(to right, #8bafca, #0b3d91);
    -fx-text-fill: linear-gradient(to right, #00ffff, #0088ff);
 }
 
@@ -100,10 +111,6 @@
     -fx-background-radius: 12;
     -fx-padding: 10 18;
     -fx-font-size: 14px;
-
-
-    -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.4), 8, 0.5, -3, -3),
-                dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0.5, 3, 3);
 }
 
 .back-button:hover{
@@ -113,56 +120,37 @@
 
 .button-danger{
     -fx-background-color: linear-gradient(to right, #e05252, #b83a3a);
-    -fx-text-fill: #5a0f1c;
-
+    -fx-text-fill: white;
         -fx-background-radius: 12;
         -fx-padding: 10 18;
         -fx-font-size: 14px;
-
-
-        -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.4), 8, 0.5, -3, -3),
-                    dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0.5, 3, 3);
 }
 
 .button-danger:hover{
  -fx-background-color: linear-gradient(to right, #ff6b6b, #c94444);
-
-     -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.5), 10, 0.5, -4, -4),
-                 dropshadow(gaussian, rgba(0,0,0,0.35), 10, 0.5, 4, 4);
 }
 
 .button-save{
     -fx-background-color: linear-gradient(to right, #48b379, #2a6b45);
-        -fx-text-fill: #7cff9c;
+        -fx-text-fill: white;
 
             -fx-background-radius: 12;
             -fx-padding: 10 18;
             -fx-font-size: 14px;
-
-            /* Neumorphism effect */
-            -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.4), 8, 0.5, -3, -3),
-                        dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0.5, 3, 3);
 }
 
 .button-save:hover {
     -fx-background-color: linear-gradient(to bottom right, #50c18b, #32a05a);
-    -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.35), 10, 0.5, -4, -4),
-                dropshadow(gaussian, rgba(0,0,0,0.3), 10, 0.5, 4, 4);
 }
 
 .button-update {
    -fx-background-color: linear-gradient(to right, #80cfff, #4da6ff);
        -fx-background-radius: 12;
        -fx-padding: 10 20;
-
-
-       -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.28), 8, 0.5, -3, -3),
-                   dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0.5, 3, 3);
+       -fx-text-fill: white;
 }
 .button-update:hover {
     -fx-background-color: linear-gradient(to right, #99d9ff, #5db3ff);
-    -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.32), 9, 0.5, -3, -3),
-                dropshadow(gaussian, rgba(0,0,0,0.27), 9, 0.5, 3, 3);
 }
 
 .table-view{
@@ -175,6 +163,16 @@
     -fx-control-inner-background: transparent;
 }
 
+
+.table-view .scroll-bar:vertical,
+.table-view .scroll-bar:horizontal{
+    -fx-background-color: transparent;
+}
+
+.table-view .scroll-bar .thumb{
+    -fx-background-color: #8bafca;
+    -fx-background-radius: 10;
+}
 .table-view .column-header,
 .table-view .column-header .label{
     -fx-background-color: transparent;
@@ -210,7 +208,10 @@
 
 .date-picker{
     -fx-background-color: -main-color;
+}
 
+.date-picker .arrow-button{
+    -fx-background-color: #C8E6C9;
 }
 
 .date-picker .text-field{
@@ -256,12 +257,11 @@
     -fx-background-color: -main-color;
     -fx-background-radius: 10;
 
-    -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.7), 4, 0.5, -2, -2),
-                dropshadow(gaussian, rgba(0,0,0,0.25), 4, 0.5, 2, 2);
+
 }
 
 .list-view .scroll-bar:vertical .thumb:hover {
-    -fx-background-color: #999999;
+    -fx-background-color: -main-color;
 }
 /* Normal cells */
 .list-cell {
@@ -290,7 +290,7 @@
 
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #E6C200;
+    -fx-text-fill: linear-gradient(to right, #0b3d91, #001f3f);
 }
 
 .total-label{
@@ -330,9 +330,47 @@
     -fx-font-size: 14px;
 }
 
+
+
 .developer-label{
     -fx-font-family: 'Roboto';
     -fx-font-size: 12px;
     -fx-text-fill: #555555;
-
 }
+
+.bottom-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 10 0 10 0;
+}
+
+/* Developer text */
+.developer-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #888888;
+    -fx-font-weight: 500;
+}
+
+
+.social-icon {
+    -fx-background-color: -main-color;
+    -fx-background-radius: 6px;
+    -fx-padding: 8;
+    -fx-cursor: hand;
+    -fx-transition: 0.2s ease-in-out;
+
+    -fx-alignment: center;
+}
+
+/
+.social-icon:hover {
+    -fx-background-color: -accent-color;
+
+    -fx-scale-x: 1.08;
+    -fx-scale-y: 1.08;
+}
+
+.social-icon:pressed {
+    -fx-scale-x: 0.96;
+    -fx-scale-y: 0.96;
+}
+

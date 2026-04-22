@@ -68,7 +68,7 @@ public class Customer_Registration {
 
         // ---------- LEFT FORM ----------
         VBox formBox = new VBox(10);
-        formBox.getStyleClass().add("form");
+        formBox.getStyleClass().add("primary");
         formBox.setPadding(new Insets(20));
         formBox.setPrefWidth(350);
         //formBox.setMinHeight();
@@ -151,7 +151,7 @@ public class Customer_Registration {
         // wrap form in ScrollPane to keep usable at small heights
         ScrollPane formScroll = new ScrollPane(formBox);
         formScroll.setFitToWidth(true);
-        formScroll.getStyleClass().add("scroll-pane");
+        formScroll.getStyleClass().add("primary");
         NeumorphismUtil.apply(formScroll, false);
         formScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         formScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);

@@ -86,7 +86,7 @@ public class DatabaseConnection {
             // database migration: add quantity column safely
             addQuantityColumnIntoMaterialTable(stmt);
 
-            System.out.println("Datebase setup complete.");
+            System.out.println("Datebase setup completed.");
 
         } catch (SQLException e) {
             e.printStackTrace();

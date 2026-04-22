@@ -5,10 +5,7 @@ import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.*;
-import javafx.scene.chart.BarChart;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
+import javafx.scene.chart.*;
 import javafx.scene.layout.*;
 import javafx.scene.control.*;
 
@@ -88,6 +85,9 @@ public class Statistics {
         lbl_totalEarning = createCardNumber();
         cardTotalEarning.getChildren().add(lbl_totalEarning);
 
+        cardsContainer.getChildren().addAll(cardProjects, cardCustomers, cardMaterial, cardInventory, cardProjMatNo, cardTotalProjMatCost, cardTotalEarning);
+
+
         // allow card to grow
         HBox.setHgrow(cardProjects, Priority.ALWAYS);
         HBox.setHgrow(cardCustomers, Priority.ALWAYS);
@@ -103,9 +103,16 @@ public class Statistics {
 
         barContainer.getChildren().add(createBarChart());
 
-        cardsContainer.getChildren().addAll(cardProjects, cardCustomers, cardMaterial, cardInventory, cardProjMatNo, cardTotalProjMatCost, cardTotalEarning);
+        HBox pieContainer = new HBox();
+        pieContainer.setPadding(new Insets(40));
+        pieContainer.setSpacing(25);
+        pieContainer.getStyleClass().add("form-box");
+        NeumorphismUtil.apply(pieContainer, false);
 
-        content.getChildren().addAll(cardsContainer);
+        pieContainer.getChildren().addAll(createPieChart());
+
+
+        content.getChildren().addAll(cardsContainer, pieContainer);
 
         root.setTop(header);
         root.setCenter(content);
@@ -212,6 +219,76 @@ public class Statistics {
         new Thread(task).start();
     }
 
+    //PieChart
+    public static PieChart createPieChart(){
+
+        PieChart pieChart = new PieChart();
+        pieChart.setTitle("Inventory Stock Status");
+        pieChart.getStyleClass().add("bar-chart");
+        pieChart.setLegendVisible(false);
+        //pieChart.setStartAngle(90);
+
+        String sql = """
+                SELECT name, quantity
+                FROM material
+                WHERE quantity > 0
+                """;
+
+        try(Connection conn = DatabaseConnection.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
+            ResultSet rs = pst.executeQuery()){
+
+            String[] colors = {
+                    "#A8D5BA", // soft green
+                    "#F6C8C6", // soft pink
+                    "#FFD6A5", // soft peach
+                    "#A0C4FF", // soft blue
+                    "#FFE5B4", // light yellow
+                    "#BDB2FF", // lavender
+                    "#FFAAA5", // muted coral
+                    "#CDB4DB", // soft purple
+                    "#FFC6FF", // light magenta
+                    "#D0F4DE", // mint
+                    "#FFDAC1", // light salmon
+                    "#B5EAEA"  // soft cyan
+            };
+
+            int colorIndex = 0;
+
+
+
+            while (rs.next()) {
+                String materialName = rs.getString("name");
+                int quantity = rs.getInt("quantity");
+
+                PieChart.Data data = new PieChart.Data(materialName + " : " + quantity, quantity);
+                pieChart.getData().add(data);
+
+                final String color = colors[colorIndex % colors.length];
+                colorIndex++;
+                Platform.runLater(()->{
+                    Node node = data.getNode();
+                    if (node != null) {
+
+                        node.setStyle(
+                                "-fx-pie-color: " + color + ";" +
+                                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0.2, 2, 2);"
+                        );
+
+
+                        Tooltip tooltip = new Tooltip(materialName + " : " + quantity + " units");
+                        Tooltip.install(node, tooltip);
+                    }
+            });
+            }
+
+        }catch(SQLException e){
+            e.printStackTrace();
+        }
+        return pieChart;
+    }
+
+
     public static BarChart<String, Number> createBarChart(){
         CategoryAxis xAxis = new CategoryAxis();
         xAxis.setLabel("Monthly Revenue");
@@ -220,7 +297,7 @@ public class Statistics {
         yAxis.setLabel("Amount");
 
         BarChart<String, Number> barChart = new BarChart<>(xAxis, yAxis);
-        barChart.setTitle("Income");
+        barChart.setTitle("Monthly Income");
         barChart.setLegendVisible(false);
         barChart.setAnimated(false);
         barChart.getStyleClass().add("bar-chart");
@@ -277,7 +354,7 @@ public class Statistics {
                         newNode.setStyle("-fx-bar-fill: " + color + ";" +
                                         "-fx-effect: dropshadow(one-pass-box, rgba(224,247,255,0.35), 8, 0, 0, 2);");
 
-                        Tooltip.install(newNode, new Tooltip(month + " : " + grossPayment));
+                        Tooltip.install(newNode, new Tooltip(month + " : $" + grossPayment));
                     }
 
                 });

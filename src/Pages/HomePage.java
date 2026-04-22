@@ -9,10 +9,16 @@ import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.*;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.SVGPath;
 
 
+import javafx.scene.paint.Color;
+
+import java.awt.*;
+import java.net.URL;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -117,13 +123,12 @@ public class HomePage {
             SceneManager.showScene(new Manage_Materials().getScene());
         });
 
-        Label lbl_company = new Label("TI⚡Electric");
+        Label lbl_company = new Label("TI⚡ELECTRIC");
         lbl_company.getStyleClass().add("logo");
-        NeumorphismUtil.apply(lbl_company, true);
-        HBox companyTitleContainer = new HBox(30);
-        companyTitleContainer.setPadding(new Insets(30));
-        companyTitleContainer.setAlignment(Pos.CENTER);
-
+        NeumorphismUtil.apply(lbl_company, false);
+        HBox companyLogoContainer = new HBox(30);
+        companyLogoContainer.setPadding(new Insets(30));
+        companyLogoContainer.setAlignment(Pos.CENTER);
 
 
         // cursor feedback
@@ -141,9 +146,9 @@ public class HomePage {
         cardMaterials.setMaxWidth(Double.MAX_VALUE);
 
         cardsContainer.getChildren().addAll(cardCustomers, cardProjects, cardMaterials);
-        companyTitleContainer.getChildren().add(lbl_company);
+        companyLogoContainer.getChildren().add(lbl_company);
 
-        VBox title_cardsContainer = new VBox(cardsContainer, companyTitleContainer);
+        VBox title_cardsContainer = new VBox(cardsContainer, companyLogoContainer);
 
 
 
@@ -152,9 +157,39 @@ public class HomePage {
         content.setFillHeight(true);
         root.setCenter(content);
 
+        HBox bottomBar = new HBox(20);
+        bottomBar.setAlignment(Pos.CENTER_LEFT);
+        bottomBar.setPadding(new Insets(15));
+
+        Label ownerName = new Label("Tamim Is-haq");
+        ownerName.getStyleClass().add("developer-label");
+
+
         Label developerName = new Label("Developed by Elham Isaac");
         developerName.getStyleClass().add("developer-label");
-        root.setBottom(developerName);
+
+        HBox iconsBox = new HBox(15);
+        iconsBox.setAlignment(Pos.CENTER_RIGHT);
+
+        HBox ownerIcons = new HBox(15);
+        ownerIcons.setAlignment(Pos.CENTER_LEFT);
+
+        ownerIcons.getChildren().addAll(
+                createIcon("M2 4h20v16H2V4zm10 7L2 6v2l10 5 10-5V6l-10 5z", "#4B5563", "Tamim_2336@hotmail.com", "mailto:Tamim_2336@hotmail.com"),
+                createIcon("M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V21c0 .6-.4 1-1 1C10.3 22 2 13.7 2 3c0-.6.4-1 1-1h4.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1l-2.2 2.2z", "#16A34A", "+1 613-981-7432",""),
+                createIcon("M22 12a10 10 0 1 0-11.6 9.9v-7H7.9v-3h2.5V9.4c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.5v1.8h2.8l-.4 3h-2.4v7A10 10 0 0 0 22 12", "#3B82F6", "", "https://facebook.com/profile.php?id=61586199810305")
+        );
+
+        iconsBox.getChildren().addAll(
+                createIcon("M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.8 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.8 2 .8 2 .9 1.5 2.5 1 3.1.8.1-.7.4-1 .7-1.2-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.1-3.1-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.1.9-.2 1.8-.3 2.7-.3s1.8.1 2.7.3c2.2-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3.1 0 4.4-2.7 5.3-5.3 5.7.4.3.8 1 .8 2v3c0 .4.2.7.8.6A10 10 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z", "#444444", "", "https://github.com/el-isaac"),
+                createIcon("M20.4 20.4h-3.6v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.6H9.3V9h3.4v1.6h.1c.5-.9 1.7-1.8 3.5-1.8 3.7 0 4.4 2.4 4.4 5.5v6.1zM5.3 7.4c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm1.8 13H3.5V9h3.6v11.4z", "#1877F2", "","https://linkedin.com/in/elham-isaac/en")
+        );
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        bottomBar.getChildren().addAll(ownerName, ownerIcons, spacer, developerName, iconsBox);
+        root.setBottom(bottomBar);
 
         scene = new Scene(root);
         scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
@@ -241,6 +276,41 @@ public class HomePage {
         };
         new Thread(task).start();
     }
+
+
+    private HBox createIcon(String svgPath, String color, String text,String url){
+        SVGPath icon = new SVGPath();
+        NeumorphismUtil.apply(icon, false);
+        icon.setContent(svgPath);
+
+        icon.setFill(Color.web(color));
+        Label label = new Label(text);
+        label.getStyleClass().add("developer-label");
+
+        HBox container = new HBox(8);
+        container.setAlignment(Pos.CENTER_LEFT);
+        container.setMinHeight(30);
+        container.setMinWidth(30);
+        container.setSpacing(10);
+        container.getStyleClass().add("social-icon");
+
+        container.getChildren().addAll(icon, label);
+        container.setOnMouseClicked(e ->{
+            if(url != null && !url.isEmpty()){
+                openLink(url);
+            }
+        });
+        return container;
+    };
+
+    private void openLink(String link){
+        try{
+            Desktop.getDesktop().browse(new java.net.URI(link));
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+    }
+
 
     public Scene getScene() {
         return scene;

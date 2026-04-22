@@ -139,7 +139,7 @@ public class New_Project {
         dt_endDate.getStyleClass().add("date-picker");
         dt_startDate.setMaxWidth(Double.MAX_VALUE);
         dt_endDate.setMaxWidth(Double.MAX_VALUE);
-        txt_grossPay= createTextField("Gross Pay $");
+        txt_grossPay = createTextField("Gross Pay $");
         txt_grossPay.setEditable(false);
         txt_grossPay.setFocusTraversable(false);
 
@@ -150,6 +150,7 @@ public class New_Project {
         });
 
         txt_payment = createTextField("Payment $");
+        txt_payment.setPromptText("0");
         txt_payment.textProperty().addListener((obs, oldVal, newVal) ->{
             if(!loadingData){
                 updateGrossPay();
@@ -251,7 +252,7 @@ public class New_Project {
         formScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         formScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         formScroll.setMaxWidth(Double.MAX_VALUE);
-        formScroll.getStyleClass().add("primary");
+        formScroll.getStyleClass().add("scroll-pane");
 
         root.setLeft(formScroll);
 
@@ -465,8 +466,8 @@ public class New_Project {
         cmb_customer.getSelectionModel().clearSelection();
         cmb_projectType.getSelectionModel().clearSelection();
         txt_location.clear();
+        txt_payment.clear();
         txt_grossPay.setText("0");
-        txt_payment.setPromptText("0");
         selectedItems.clear();
         updateSelectedLabel();
         dt_startDate.setValue(null);
@@ -725,38 +726,6 @@ public class New_Project {
         new Thread(task).start();
     }
 
-    // search customers by name or ID for the combo box (Register class contains customer details)
-  /*  private void searchCustomersAsync(String keyword){
-        Task<ObservableList<Register>> task = new Task<>(){
-            @Override
-            protected ObservableList<Register> call() throws Exception{
-                ObservableList<Register> list = FXCollections.observableArrayList();
-                String sql = "SELECT id, name, last_name FROM customer_details WHERE name LIKE ? or last_name LIKE ? or CAST(id AS CHAR) LIKE ?";
-
-                try(Connection conn = DatabaseConnection.getConnection();
-                PreparedStatement pst = conn.prepareStatement(sql)){
-                    pst.setString(1, "%" + keyword + "%");
-                    pst.setString(2, "%" + keyword + "%");
-                    pst.setString(3, "%" + keyword + "%");
-
-                    ResultSet rs = pst.executeQuery();
-                    while(rs.next()){
-                        list.add(new Register(
-                                rs.getInt("id"),
-                                rs.getString("name"),
-                                rs.getString("last_name"),
-                                null, null, null, null,null, null
-                        ));
-                    }
-                }catch(SQLException e){
-                    e.printStackTrace();
-                }
-                return list;
-            }
-        };
-        task.setOnSucceeded(e-> cmb_customer.setItems(task.getValue()));
-        new Thread(task).start();
-    }*/
 
     private void deleteProjectAsync(int id) {
         Task<Boolean> task = new Task<>() {
@@ -886,16 +855,6 @@ public class New_Project {
 
         updateGrossPay();
     }
-
-   /* private void updatePayment(){
-        BigDecimal totalMaterial = BigDecimal.ZERO;
-        for(SelectedItem sel : selectedItems){
-            totalMaterial =  totalMaterial.add(sel.getTotalPrice());
-        }
-        BigDecimal payment = grossPay.add(totalMaterial);
-        txt_payment.setText(payment.setScale(2, RoundingMode.HALF_UP).toString());
-    }
-    */
 
     private void loadProjectMaterials(int projectId){
 
