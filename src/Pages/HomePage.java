@@ -123,9 +123,9 @@ public class HomePage {
             SceneManager.showScene(new Manage_Materials().getScene());
         });
 
-        Label lbl_company = new Label("TI⚡ELECTRIC");
+        Label lbl_company = new Label("TI⚡Electric");
         lbl_company.getStyleClass().add("logo");
-        NeumorphismUtil.apply(lbl_company, false);
+        NeumorphismUtil.apply(lbl_company, true);
         HBox companyLogoContainer = new HBox(30);
         companyLogoContainer.setPadding(new Insets(30));
         companyLogoContainer.setAlignment(Pos.CENTER);
@@ -216,7 +216,7 @@ public class HomePage {
 
     private Button createSidebarButton(String text) {
         Button btn = new Button(text);
-        NeumorphismUtil.apply(btn, false);
+        NeumorphismUtil.applyWithHover(btn);
         btn.setMaxWidth(Double.MAX_VALUE);
         btn.getStyleClass().add("sidebar-button");
         return btn;
@@ -224,7 +224,7 @@ public class HomePage {
 
     private VBox createCard(String title) {
         VBox card = new VBox(10);
-        NeumorphismUtil.apply(card, false);
+        NeumorphismUtil.applyWithHover(card);
         card.setAlignment(Pos.CENTER);
         card.setPadding(new Insets(20));
         card.setPrefSize(100, 100);

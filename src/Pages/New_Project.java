@@ -39,7 +39,9 @@ public class New_Project {
     private ListView<SelectedItem> selectedListView;
     private Project selectedProjectForUpdate = null;
     private CheckBox cb;
-
+    private boolean taxUsed;
+    private BigDecimal taxPecentage;
+    private BigDecimal taxAmount;
 
     private Button btnUpdate;
     private ObservableList<Project> projectList = FXCollections.observableArrayList();
@@ -182,7 +184,7 @@ public class New_Project {
                                     " x" + item.getQuantity() +
                                     " = $" + item.getTotalPrice()
                     );
-                    Button removeBtn = new Button("❌");
+                    Button removeBtn = new Button("-");
                     NeumorphismUtil.apply(removeBtn, false);
                     removeBtn.getStyleClass().add("remove-btn");
                     removeBtn.setOnAction(e ->{
@@ -530,6 +532,7 @@ public class New_Project {
             TableRow<Project> row = new TableRow<>();
             ContextMenu menu = new ContextMenu();
             MenuItem delete = new MenuItem("Delete");
+            delete.getStyleClass().add("warning");
             delete.setOnAction(e -> {
                 Project selected = row.getItem();
                 if(selected == null) return;
@@ -640,7 +643,10 @@ public class New_Project {
                         p.start_date,
                         p.end_date,
                         p.payment,
-                        p.actual_cost
+                        p.actual_cost,
+                        p.tax_used,
+                        p.tax_percentage,
+                        p.tax_amount
                         FROM project p
                         LEFT JOIN customer_details c ON p.customer_id = c.id
                         """;
@@ -658,7 +664,10 @@ public class New_Project {
                                 rs.getDate("start_date"),
                                 rs.getDate("end_date"),
                                 rs.getBigDecimal("payment"),
-                                rs.getBigDecimal("actual_cost")
+                                rs.getBigDecimal("actual_cost"),
+                                rs.getBoolean("tax_used"),
+                                rs.getBigDecimal("tax_percentage"),
+                                rs.getBigDecimal("tax_amount")
                         ));
                     }
                    // System.out.println("Loaded projects: " + projects.size());
@@ -690,7 +699,10 @@ public class New_Project {
                         p.start_date,
                         p.end_date,
                         p.payment,
-                        p.actual_cost
+                        p.actual_cost,
+                        p.tax_used,
+                        p.tax_percentage,
+                        p.tax_amount
                         FROM project p
                         LEFT JOIN customer_details c ON p.customer_id = c.id
                         WHERE p.project_name LIKE ? OR c.name LIKE ? OR p.project_type LIKE ?
@@ -713,7 +725,10 @@ public class New_Project {
                                 rs.getDate("start_date"),
                                 rs.getDate("end_date"),
                                 rs.getBigDecimal("payment"),
-                                rs.getBigDecimal("actual_cost")
+                                rs.getBigDecimal("actual_cost"),
+                                rs.getBoolean("tax_used"),
+                                rs.getBigDecimal("tax_percentage"),
+                                rs.getBigDecimal("tax_amount")
                         ));
                     }
                 }catch(SQLException e){
@@ -745,7 +760,9 @@ public class New_Project {
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pst = conn.prepareStatement(
-                     "INSERT INTO project (project_name, customer_id, project_type, project_location, start_date, end_date, actual_cost, payment) VALUES (?,?,?,?,?,?,?,?)",
+                     "INSERT INTO project" +
+                             "(project_name, customer_id, project_type, project_location, start_date, end_date, actual_cost, payment, tax_used, tax_percentage, tax_amount)" +
+                             " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                      Statement.RETURN_GENERATED_KEYS)) {
             pst.setString(1, txt_projectName.getText());
             pst.setInt(2, selectedCustomer.getId()); // use selected customer's id
@@ -755,9 +772,33 @@ public class New_Project {
             pst.setDate(6, Date.valueOf(dt_endDate.getValue()));
             pst.setBigDecimal(7, new BigDecimal(txt_grossPay.getText()));
             pst.setBigDecimal(8, new BigDecimal(txt_payment.getText()));
+
+            boolean taxUsed = cb.isSelected();
+
+            BigDecimal taxPercentage = taxUsed
+                    ? Config.getPercentage().multiply(new BigDecimal("100"))
+                    : BigDecimal.ZERO;
+
+            BigDecimal taxAmount = BigDecimal.ZERO;
+
+            if(taxUsed){
+                BigDecimal totalMaterial = BigDecimal.ZERO;
+
+                for(SelectedItem si : selectedItems){
+                    totalMaterial = totalMaterial.add(si.getTotalPrice());
+                }
+                taxAmount = totalMaterial.multiply(Config.getPercentage());
+            }
+
+            pst.setBoolean(9, taxUsed);
+            pst.setBigDecimal(10, taxPercentage);
+            pst.setBigDecimal(11, taxAmount);
+
             pst.executeUpdate();
+
             ResultSet rs = pst.getGeneratedKeys();
             if (rs.next()) projectId = rs.getInt(1);
+
         } catch (SQLException e) { e.printStackTrace(); }
         return projectId;
     }
@@ -837,6 +878,8 @@ public class New_Project {
 
         dt_startDate.setValue(project.getStart_date().toLocalDate());
         dt_endDate.setValue(project.getEnd_date().toLocalDate());
+
+        cb.setSelected(project.isTaxUsed());
 
         // load payment only
         txt_payment.setText(
@@ -945,7 +988,10 @@ public class New_Project {
                 start_date = ?,
                 end_date = ?,
                 actual_cost = ?,
-                payment = ?
+                payment = ?,
+                tax_used = ?,
+                tax_percentage = ?,
+                tax_amount = ?
                 WHERE project_id = ?
                 """;
 
@@ -960,7 +1006,30 @@ public class New_Project {
             pst.setDate(6, Date.valueOf(dt_endDate.getValue()));
             pst.setBigDecimal(7, new BigDecimal(txt_grossPay.getText()));
             pst.setBigDecimal(8, new BigDecimal(txt_payment.getText()));
-            pst.setInt(9, projectId);
+
+            //Tax fields
+            boolean taxUsed = cb.isSelected();
+
+            BigDecimal taxPercentage = taxUsed
+                    ? Config.getPercentage().multiply(new BigDecimal("100"))
+                    : BigDecimal.ZERO;
+
+            BigDecimal taxAmount = BigDecimal.ZERO;
+
+            if(taxUsed){
+                BigDecimal totalMaterial = BigDecimal.ZERO;
+
+                for(SelectedItem si : selectedItems){
+                    totalMaterial = totalMaterial.add(si.getTotalPrice());
+                }
+                taxAmount = totalMaterial.multiply(Config.getPercentage());
+            }
+
+            pst.setBoolean(9, taxUsed);
+            pst.setBigDecimal(10, taxPercentage);
+            pst.setBigDecimal(11, taxAmount);
+
+            pst.setInt(12, projectId);
 
             return pst.executeUpdate() > 0;
 

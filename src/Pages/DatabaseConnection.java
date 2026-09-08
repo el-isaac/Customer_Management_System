@@ -1,18 +1,98 @@
 
 package Pages;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.DriverManager;
 import java.sql.Statement;
 
 public class DatabaseConnection {
-    private static final String url = "jdbc:h2:file:./data/mydb;AUTO_SERVER=TRUE";
+    private static final String APP_NAME = "Customer_Management_System";
+
     private static final String username = "sa";
     private static final String password = "";
 
+    /*
+        Returns the location where the database file will be stored based on the operating system.
+
+        Window:
+        %APPDATA%/Customer_Management_System/data
+
+        macOS:
+        ~/Library/Application Support/Customer_Management_System/data
+
+        Linux:
+        ~/.customer_management_system/data
+
+    */
+
+    private static String getDatabaseDirectory(){
+
+        String os = System.getProperty("os.name").toLowerCase();
+
+        String databaseDirectory;
+
+        if(os.contains("win")){
+
+            String appData = System.getenv("APPDATA");
+
+            if(appData == null || appData.isBlank()){
+                appData = System.getProperty("user.home");
+            }
+            databaseDirectory =
+                    appData
+                    + File.separator
+                    + APP_NAME
+                    + File.separator
+                    + "data";
+        }else if(os.contains("mac")){
+
+            databaseDirectory =
+                    System.getProperty("user.home")
+                    + File.separator
+                    + "Library"
+                    + File.separator
+                    + "Application Support"
+                    + File.separator
+                    + APP_NAME
+                    + File.separator
+                    + "data";
+        } else {
+            // Linux / other Unix Systems
+            databaseDirectory =
+                    System.getProperty("user.home")
+                    + File.separator
+                    + ".customer_management_system"
+                    + File.separator
+                    + "data";
+        }
+
+        File directory = new File(databaseDirectory);
+
+        if(!directory.exists()){
+            boolean created = directory.mkdirs();
+
+            if(!created && !directory.exists()){
+                throw new RuntimeException("Could not create database directory: " + databaseDirectory);
+            }
+        }
+        return databaseDirectory;
+    }
+
+    // Returns the H2 database URL.
+    private static String getDatabaseUrl(){
+        String databaseDirectory = getDatabaseDirectory();
+
+        return "jdbc:h2:file:"
+                + databaseDirectory
+                + File.separator
+                + "mydb";
+    }
+
+
     public static Connection getConnection() throws SQLException{
-        return DriverManager.getConnection(url,username,password);
+        return DriverManager.getConnection(getDatabaseUrl(),username,password);
     }
 
     //this method will create table if they don't exist
@@ -85,12 +165,38 @@ public class DatabaseConnection {
 
             // database migration: add quantity column safely
             addQuantityColumnIntoMaterialTable(stmt);
+            addTaxColumnsIntoProjectTable(stmt);
 
             System.out.println("Datebase setup completed.");
 
         } catch (SQLException e) {
             e.printStackTrace();
         }
+    }
+
+    private static void addTaxColumnsIntoProjectTable(Statement stmt){
+        try{
+
+            stmt.executeUpdate("""
+                    ALTER TABLE project
+                    ADD COLUMN IF NOT EXISTS tax_used BOOLEAN DEFAULT FALSE
+                    """);
+
+            stmt.executeUpdate("""
+                    ALTER TABLE project
+                    ADD COLUMN IF NOT EXISTS tax_percentage DECIMAL(5,2) DEFAULT 0
+                    """);
+            stmt.executeUpdate("""
+                    ALTER TABLE project
+                    ADD COLUMN IF NOT EXISTS tax_amount DECIMAL(10,2) DEFAULT 0
+                    """);
+
+
+            System.out.println("Tax columns added to project table successfully.");
+        }catch(SQLException e){
+            System.out.println("Tax columns already exist in project table.");
+        }
+
     }
 
     private static void addQuantityColumnIntoMaterialTable(Statement stmt){

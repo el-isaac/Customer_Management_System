@@ -46,14 +46,19 @@ public class Setting {
         content.getStyleClass().add("primary");
         NeumorphismUtil.apply(content, true);
 
+
+        int percentValue = Config.getPercentage().multiply(new BigDecimal("100")).intValue(); // convert 0.10 -> 10
+        String percentageText = percentValue + "%";
+
         Label lbl_cbValue = new Label("Edit Percentage Value");
         lbl_cbValue.getStyleClass().add("section-label");
         TextField txt_cbValue = new TextField("");
+        txt_cbValue.setPromptText("%");
         txt_cbValue.getStyleClass().add("primary");
         NeumorphismUtil.apply(txt_cbValue, true);
         txt_cbValue.setMaxWidth(Double.MAX_VALUE);
         txt_cbValue.setMaxWidth(100);
-        txt_cbValue.setPromptText("%");
+        txt_cbValue.setPromptText(percentageText);
 
         Button save = new Button("Save");
         save.getStyleClass().add("button-save");
@@ -72,6 +77,13 @@ public class Setting {
                 BigDecimal percentageValue = value.divide(new BigDecimal("100"));  // convert 10 -> 0.10
                 Config.setPercentage(percentageValue);
                 showAlert("Success","Percentage updated successfully");
+                txt_cbValue.clear();
+
+                //update prompt text to show current percentage
+                int percValue = Config.getPercentage().multiply(new BigDecimal("100")).intValue(); // convert 0.10 -> 10
+                String percText = percValue + "%";
+                txt_cbValue.setPromptText(percText);
+
             }catch(NumberFormatException ex){
                 showAlert("Invalid Input", "Please enter a valid numeric value.");
             }

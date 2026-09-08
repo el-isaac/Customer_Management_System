@@ -88,33 +88,54 @@ public class Customer_Registration {
         // ZIP Code formatting
         txt_zip.textProperty().addListener((obs, oldVal, newVal) -> {
             String digits = newVal.replaceAll("\\s+", "");
-            if (digits.length() > 9) digits = digits.substring(0, 9);
+            if (digits.length() > 9) {
+                digits = digits.substring(0, 9);
+            }
+
             StringBuilder formatted = new StringBuilder();
+
             for (int i = 0; i < digits.length(); i++) {
-                if (i > 0 && i % 3 == 0) formatted.append(" ");
+                if (i > 0 && i % 3 == 0){
+                    formatted.append(" ");
+                }
                 formatted.append(digits.charAt(i));
             }
+
+            String result = formatted.toString();
+
             if (!formatted.toString().equals(newVal)) {
                 int caretPos = txt_zip.getCaretPosition();
-                txt_zip.setText(formatted.toString());
-                txt_zip.positionCaret(Math.min(caretPos, formatted.length()));
+                txt_zip.setText(result);
+                txt_zip.positionCaret(Math.min(caretPos, result.length()));
             }
         });
 
         // Contact formatting
         txt_contact.textProperty().addListener((obs, oldVal, newVal) -> {
+
             String digits = newVal.replaceAll("\\D", "");
-            if (digits.length() > 10) digits = digits.substring(0, 10);
+
+            if (digits.length() > 10){
+                digits = digits.substring(0, 10);
+            }
             StringBuilder formatted = new StringBuilder();
-            if (digits.length() > 0) formatted.append("(");
+
+            if (!digits.isEmpty()){
+                formatted.append("(");
+            }
             for (int i = 0; i < digits.length(); i++) {
-                if (i == 3) formatted.append(")");
+                if (i == 3) {
+                    formatted.append(")");
+                }
                 formatted.append(digits.charAt(i));
             }
-            if (!formatted.toString().equals(newVal)) {
+
+            String result = formatted.toString();
+
+            if (!result.equals(newVal)) {
                 int caretPos = txt_contact.getCaretPosition();
-                txt_contact.setText(formatted.toString());
-                txt_contact.positionCaret(Math.min(caretPos, formatted.length()));
+                txt_contact.setText(result);
+                txt_contact.positionCaret(Math.min(caretPos, result.length()));
             }
         });
 

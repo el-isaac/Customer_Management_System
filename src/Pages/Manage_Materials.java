@@ -30,7 +30,7 @@ public class Manage_Materials {
 
     private void initializeComponents() {
         BorderPane root = new BorderPane();
-        root.getStyleClass().add("root-pane");
+        root.getStyleClass().add("root");
         root.setPadding(new Insets(20));
 
         // ---------- TOP BAR ----------

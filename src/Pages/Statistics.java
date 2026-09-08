@@ -112,12 +112,17 @@ public class Statistics {
         pieContainer.getChildren().addAll(createPieChart());
 
 
-        content.getChildren().addAll(cardsContainer, pieContainer);
+        content.getChildren().addAll(cardsContainer, pieContainer, barContainer);
+
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.getStyleClass().add("scroll-pane");
+        scrollPane.setFitToWidth(true);
+        scrollPane.setFitToHeight(false);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
         root.setTop(header);
-        root.setCenter(content);
-        root.setBottom(barContainer);
-
+        root.setCenter(scrollPane);
 
         scene = new Scene(root);
         scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
@@ -127,10 +132,10 @@ public class Statistics {
 
     private VBox createCard(String title){
         VBox card = new VBox(10);
+        NeumorphismUtil.applyWithHover(card);
         card.setAlignment(Pos.CENTER);
         card.setPadding(new Insets(20));
         card.setPrefSize(150,150);
-        NeumorphismUtil.apply(card, false);
         card.getStyleClass().add("card");
 
         Label lblTitle = new Label(title);

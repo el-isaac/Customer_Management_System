@@ -4,11 +4,11 @@
 
 
 .root{
-    -main-color: #EDEFF2;
+    -main-color: #E0E5EC;
     -accent-color: #FFFFFF;
     -title-color: black;
     -input-color: #E0E5EC;
-
+    -fix-font-family: "System";
     -fx-background-color: -main-color;
 }
 
@@ -28,7 +28,7 @@
 }
 
 .card{
-    -fx-text-fill: title-color;
+    -fx-text-fill: #444444;
     -fx-background-color: -main-color;
     -fx-padding: 10px;
     -fx-font-size: 14px;
@@ -37,12 +37,6 @@
     -fx-background-insets: 0;
     -fx-faint-focus-color: transparent;
     -fx-focus-color: transparent;
-}
-.card:hover{
-     -fx-background-color: linear-gradient(to right, #8bafca, #0b3d91 );
-}
-.card:hover .label{
-      -fx-text-fill: linear-gradient(to right, #00ffff, #0088ff);
 }
 
 .logo {
@@ -94,15 +88,12 @@
     -fx-padding: 10px;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-background-radius: 10;
+    -fx-background-radius: 20;
     -fx-background-insets: 0;
     -fx-faint-focus-color: transparent;
     -fx-focus-color: transparent;
 }
-.sidebar-button:hover {
-   -fx-background-color: linear-gradient(to right, #8bafca, #0b3d91);
-   -fx-text-fill: linear-gradient(to right, #00ffff, #0088ff);
-}
+
 
 .back-button{
     -fx-background-color: linear-gradient(to right, #0b3d91, #001f3f);
@@ -126,8 +117,19 @@
         -fx-font-size: 14px;
 }
 
+
+
 .button-danger:hover{
  -fx-background-color: linear-gradient(to right, #ff6b6b, #c94444);
+}
+
+.warning {
+    -fx-background-color: linear-gradient(to right, #e05252, #b83a3a);
+    -fx-text-fill: white;
+}
+
+.warning:hover {
+   -fx-background-color: linear-gradient(to right, #ff6b6b, #c94444 );
 }
 
 .button-save{
@@ -226,17 +228,19 @@
 .remove-btn {
     -fx-background-color: -main-color;
     -fx-text-fill: #c0392b;
-    -fx-font-size: 9px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
     -fx-background-radius: 50%;
-    -fx-min-width: 22px;
-    -fx-min-height: 22px;
-    -fx-max-width: 22px;
-    -fx-max-height: 22px;
+    -fx-min-width: 28px;
+    -fx-min-height: 28px;
+    -fx-max-width: 28px;
+    -fx-max-height: 28px;
+    -fx-padding: 0;
 }
 
-.remove-btn:hover{
-    -fx-text-fill: #ff4d4d;
+.remove-btn:hover {
+    -fx-background-color: #d6dce3;
+    -fx-text-fill: #e74c3c;
 }
 
 .list-view {
@@ -333,7 +337,7 @@
 
 
 .developer-label{
-    -fx-font-family: 'Roboto';
+    -fx-font-family: 'System';
     -fx-font-size: 12px;
     -fx-text-fill: #555555;
 }
@@ -361,9 +365,9 @@
     -fx-alignment: center;
 }
 
-/
+
 .social-icon:hover {
-    -fx-background-color: -accent-color;
+    -fx-background-color: -main-color;
 
     -fx-scale-x: 1.08;
     -fx-scale-y: 1.08;

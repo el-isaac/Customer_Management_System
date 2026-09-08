@@ -17,9 +17,12 @@ public class Project {
     private Date end_date;
     private BigDecimal payment;
     private BigDecimal grossPay;
+    private boolean taxUsed;
+    private BigDecimal taxPercentage;
+    private BigDecimal taxAmount;
    // private String description;
 
-    public Project(Integer pid, String pname, Integer cid, String cname,String ptype, String location, Date start_date, Date end_date,  BigDecimal payment, BigDecimal grossPay) {
+    public Project(Integer pid, String pname, Integer cid, String cname,String ptype, String location, Date start_date, Date end_date,  BigDecimal payment, BigDecimal grossPay, boolean taxUsed, BigDecimal taxPercentage, BigDecimal taxAmount) {
         this.pid = pid;
         this.pname = pname;
         this.cid = cid;
@@ -30,6 +33,9 @@ public class Project {
         this.end_date = end_date;
         this.grossPay = grossPay;
         this.payment = payment;
+        this.taxUsed = taxUsed;
+        this.taxPercentage = taxPercentage;
+        this.taxAmount = taxAmount;
         //this.description = description;
     }
 
@@ -43,4 +49,7 @@ public class Project {
     public Date getEnd_date(){return end_date;}
     public BigDecimal getPayment(){return payment;}
     public BigDecimal getGrossPay(){return grossPay;}
+    public boolean isTaxUsed(){return taxUsed;}
+    public BigDecimal getTaxPercentage(){return taxPercentage;}
+    public BigDecimal getTaxAmount(){return taxAmount;}
 }
