@@ -1,8 +1,7 @@
 package Pages;
 
-import javafx.application.Platform;
+import javafx.animation.PauseTransition;
 import javafx.collections.FXCollections;
-import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
@@ -14,42 +13,48 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
-import javafx.animation.PauseTransition;
-import jdk.jfr.Percentage;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.sql.*;
-import java.time.LocalDate;
-import java.util.List;
+import java.sql.Connection;
 import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class New_Project {
 
+    private static final BigDecimal HUNDRED = new BigDecimal("100");
+
     private Scene scene;
 
-    private TextField txt_location, txt_grossPay, txt_payment, txt_projectName, txt_search;
+    private TextField txt_location, txt_payment, txt_projectName, txt_search;
     private DatePicker dt_startDate, dt_endDate;
-    private ComboBox<Item> list_material;
     private ComboBox<Register> cmb_customer;
-    private ComboBox<String> cmb_projectType;               // replaced txt_cid
-    private Label lbl_materialCost, lbl_materialCostAfterPercent, lbl_totalPercent, message;
+    private ComboBox<String> cmb_projectType;
+    private Label lbl_tax, lbl_totalWithTax, message;
     private TableView<Project> tbl_project;
-    private ListView<SelectedItem> selectedListView;
     private Project selectedProjectForUpdate = null;
     private CheckBox cb;
-    private boolean taxUsed;
-    private BigDecimal taxPecentage;
-    private BigDecimal taxAmount;
-
     private Button btnUpdate;
-    private ObservableList<Project> projectList = FXCollections.observableArrayList();
-    private ObservableList<Item> items = FXCollections.observableArrayList();
-    private ObservableList<SelectedItem> selectedItems = FXCollections.observableArrayList();
-    private ObservableList<Register> customers = FXCollections.observableArrayList(); // customer list
-    private BigDecimal grossPay = BigDecimal.ZERO;
+
+    private final ObservableList<Project> projectList = FXCollections.observableArrayList();
+    private final ObservableList<Register> customers = FXCollections.observableArrayList();
+
     private boolean loadingData = false;
+
+    /** Everything the form contains, validated and calculated on the JavaFX thread. */
+    private record ProjectData(String name, int customerId, String type, String location,
+                               LocalDate start, LocalDate end,
+                               BigDecimal payment,
+                               boolean taxUsed, BigDecimal taxPercentage, BigDecimal taxAmount) {
+    }
 
     public New_Project() {
         initializeComponents();
@@ -61,159 +66,110 @@ public class New_Project {
         root.setPadding(new Insets(20));
         root.getStyleClass().add("root");
 
-        // Header
+        // ---------- Header ----------
         HBox header = new HBox(20);
         NeumorphismUtil.apply(header, false);
         header.getStyleClass().add("primary");
         Button btn_home = new Button("← Home");
         btn_home.getStyleClass().add("back-button");
-        btn_home.setOnAction(e -> {
-            SceneManager.showScene(new HomePage().getScene());
-        });
-        txt_search = createTextField("Search Projects by name, c.name, type...");
-        NeumorphismUtil.apply(txt_search, true);
+        btn_home.setOnAction(e -> SceneManager.showScene(new HomePage().getScene()));
+
+        txt_search = createTextField("Suchen...");
         txt_search.setMaxWidth(400);
         txt_search.setMinWidth(300);
-        txt_search.textProperty().addListener((obs, oldValue, newValue) ->{
-            searchProjectsAsync(newValue);
-        });
+        txt_search.textProperty().addListener((obs, oldValue, newValue) -> loadProjectTableAsync());
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label title = new Label("Record New Project");
+        Label title = new Label("Neues Projekt hinzufügen");
         title.getStyleClass().add("page-title");
         header.getChildren().addAll(btn_home, title, spacer, txt_search);
         header.setAlignment(Pos.CENTER_LEFT);
         root.setTop(header);
 
-
-
-
-
-        // Left form
+        // ---------- Left form ----------
         VBox form = new VBox(15);
         form.getStyleClass().add("form");
-        //form.setPadding(new Insets(5));
         form.setMaxWidth(350);
         VBox.setVgrow(form, Priority.ALWAYS);
         NeumorphismUtil.apply(form, false);
 
-        txt_projectName = createTextField("Enter Project Name");
-        // replace Customer ID text field with ComboBox of customers
+        txt_projectName = createTextField("Projektname");
+
         cmb_customer = new ComboBox<>(customers);
         NeumorphismUtil.apply(cmb_customer, false);
-        cmb_customer.setPromptText("Select Customer");
+        cmb_customer.setPromptText("Kunde auswählen");
         cmb_customer.getStyleClass().add("primary");
         cmb_customer.setMaxWidth(Double.MAX_VALUE);
-
-        cmb_customer.setConverter(new StringConverter<Register>(){
+        cmb_customer.setConverter(new StringConverter<Register>() {
             @Override
-            public String toString(Register customer){
-                if(customer == null) return null;
+            public String toString(Register customer) {
+                if (customer == null) return null;
                 return customer.getName() + " " + customer.getLastName();
             }
 
             @Override
-            public Register fromString(String string){
+            public Register fromString(String string) {
                 return null;
             }
         });
 
         cmb_projectType = new ComboBox<>();
         NeumorphismUtil.apply(cmb_projectType, false);
-        cmb_projectType.getItems().addAll(
-                "Residential",
-                "Commercial",
-                "Industrial",
-                "Other"
-        );
-        cmb_projectType.setPromptText("Select Project Type");
+        cmb_projectType.getItems().addAll("Residential", "Commercial", "Industrial", "Other");
+        cmb_projectType.setPromptText("Projektart auswählen");
         cmb_projectType.getStyleClass().add("primary");
         cmb_projectType.setMaxWidth(Double.MAX_VALUE);
 
-        txt_location = createTextField("Project Location");
+        txt_location = createTextField("Projektstandort");
+
         dt_startDate = new DatePicker();
         dt_endDate = new DatePicker();
-        dt_startDate.getStyleClass().add("date-picker");
-        NeumorphismUtil.apply(dt_startDate, true);
-        NeumorphismUtil.apply(dt_endDate, true);
-        dt_endDate.getStyleClass().add("date-picker");
-        dt_startDate.setMaxWidth(Double.MAX_VALUE);
-        dt_endDate.setMaxWidth(Double.MAX_VALUE);
-        txt_grossPay = createTextField("Gross Pay $");
-        txt_grossPay.setEditable(false);
-        txt_grossPay.setFocusTraversable(false);
 
-        selectedItems.addListener((ListChangeListener<SelectedItem>) c ->{
-            if(!loadingData){
-                updateGrossPay();
+        StringConverter<LocalDate> converter = new StringConverter<>() {
+            private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
+            @Override
+            public String toString(LocalDate date) {
+                return date == null ? "" : formatter.format(date);
             }
-        });
 
-        txt_payment = createTextField("Payment $");
-        txt_payment.setPromptText("0");
-        txt_payment.textProperty().addListener((obs, oldVal, newVal) ->{
-            if(!loadingData){
-                updateGrossPay();
-            }
-        });
-
-        list_material = new ComboBox<>(items);
-        list_material.getStyleClass().add("list-view");
-        list_material.setPromptText("Select Material");
-        NeumorphismUtil.apply(list_material, false);
-        list_material.setOnAction(e -> selectMaterial());
-        selectedListView = new ListView<>(selectedItems);
-        NeumorphismUtil.apply(selectedListView, true);
-        selectedListView.getStyleClass().add("list-view");
-        selectedListView.setPrefHeight(150);
-        selectedListView.setMinHeight(100);
-
-        selectedListView.setCellFactory(list -> new ListCell<>(){
-            protected void updateItem(SelectedItem item, boolean empty){
-                super.updateItem(item, empty);
-
-                if(empty || item == null){
-                    setGraphic(null);
-                }else{
-                    int number = getIndex() + 1;
-
-                    Label info = new Label(
-                            number + ". " + item.getItem().getName() +
-                                    " x" + item.getQuantity() +
-                                    " = $" + item.getTotalPrice()
-                    );
-                    Button removeBtn = new Button("-");
-                    NeumorphismUtil.apply(removeBtn, false);
-                    removeBtn.getStyleClass().add("remove-btn");
-                    removeBtn.setOnAction(e ->{
-                        selectedItems.remove(item);
-                        updateSelectedLabel();
-                    });
-
-                    HBox row = new HBox(10, removeBtn, info);
-                    row.setAlignment(Pos.CENTER_LEFT);
-                    setGraphic(row);
+            @Override
+            public LocalDate fromString(String string) {
+                if (string == null || string.trim().isEmpty()) return null;
+                try {
+                    return LocalDate.parse(string.trim(), formatter);
+                } catch (Exception e) {
+                    return null;   // invalid text -> treated as empty instead of crashing
                 }
             }
+        };
+        dt_startDate.setConverter(converter);
+        dt_endDate.setConverter(converter);
+        dt_startDate.getStyleClass().add("date-picker");
+        dt_endDate.getStyleClass().add("date-picker");
+        NeumorphismUtil.apply(dt_startDate, true);
+        NeumorphismUtil.apply(dt_endDate, true);
+        dt_startDate.setMaxWidth(Double.MAX_VALUE);
+        dt_endDate.setMaxWidth(Double.MAX_VALUE);
 
+        // Payment (= net amount) + tax on payment
+        txt_payment = createTextField("Zahlung (netto) €");
+        txt_payment.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (!loadingData) updateSummary();
         });
 
-        cb = new CheckBox("Include Percentage (%)");
+        cb = new CheckBox("zzgl. Steuer (MwSt.)");
         cb.getStyleClass().add("primary");
         NeumorphismUtil.apply(cb, false);
-        cb.setOnAction(e ->{
-            updateSelectedLabel();
-            updateGrossPay();
-        });
+        cb.setOnAction(e -> updateSummary());
 
-        lbl_materialCost = new Label("Total Material Cost: $0.00");
-        lbl_materialCost.getStyleClass().add("label");
-        lbl_totalPercent = new Label("25%: +$0.00");
-        lbl_materialCostAfterPercent  = new Label("Total: $0.00");
-        lbl_materialCostAfterPercent.getStyleClass().add("total-label");
-        NeumorphismUtil.apply(lbl_materialCostAfterPercent, false);
+        lbl_tax = new Label();
+        lbl_tax.getStyleClass().add("label");
+        lbl_totalWithTax = new Label();
+        lbl_totalWithTax.getStyleClass().add("total-label");
+        NeumorphismUtil.apply(lbl_totalWithTax, false);
 
         message = new Label();
         message.getStyleClass().add("success-message");
@@ -221,32 +177,32 @@ public class New_Project {
         HBox buttonsBox = new HBox(10);
         buttonsBox.setAlignment(Pos.CENTER);
 
-        Button btn_add = new Button("Confirm");
+        Button btn_add = new Button("Bestätigen");
         btn_add.getStyleClass().add("button-save");
         btn_add.setOnAction(e -> addProjectAction());
 
-        btnUpdate = new Button("Update");
+        btnUpdate = new Button("Aktualisieren");
         btnUpdate.getStyleClass().add("button-update");
         btnUpdate.setDisable(true);
         btnUpdate.setOnAction(e -> handleUpdate());
 
-        buttonsBox.getChildren().addAll(btn_add, btnUpdate);
+        Button btnClear = new Button("Leeren");
+        btnClear.getStyleClass().add("button-update");
+        btnClear.setOnAction(e -> clearForm());
 
-
+        buttonsBox.getChildren().addAll(btn_add, btnUpdate, btnClear);
 
         form.getChildren().addAll(
                 txt_projectName, cmb_customer, cmb_projectType, txt_location,
-                new Label("Start Date:"), dt_startDate,
-                new Label("End Date:"), dt_endDate,
-                new Label("Payment"),txt_payment,
-                new Label("Gross Pay"),txt_grossPay,
-                list_material, selectedListView, lbl_materialCost, cb,lbl_totalPercent, lbl_materialCostAfterPercent, buttonsBox, message
+                new Label("Startdatum:"), dt_startDate,
+                new Label("Enddatum:"), dt_endDate,
+                new Label("Zahlung (netto)"), txt_payment,
+                cb, lbl_tax, lbl_totalWithTax,
+                buttonsBox, message
         );
-
-
         form.setMaxWidth(Double.MAX_VALUE);
 
-        // wrap form in a ScrollPane so it remains usable on small heights
+        // ScrollPane so the form stays usable on small heights
         ScrollPane formScroll = new ScrollPane(form);
         NeumorphismUtil.apply(formScroll, false);
         formScroll.setFitToWidth(true);
@@ -256,41 +212,33 @@ public class New_Project {
         formScroll.setMaxWidth(Double.MAX_VALUE);
         formScroll.getStyleClass().add("scroll-pane");
 
-        root.setLeft(formScroll);
-
-        // Right table
+        // ---------- Right table ----------
         tbl_project = new TableView<>();
         NeumorphismUtil.apply(tbl_project, true);
         tbl_project.getStyleClass().add("table-view");
         tbl_project.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tbl_project.setItems(projectList);
         setupProjectTable();
-        loadProjectTableAsync();
 
-        //Main content
-
+        // ---------- Main content ----------
         HBox content = new HBox(20, formScroll, tbl_project);
         content.setPadding(new Insets(20));
         content.setFillHeight(true);
-
         HBox.setHgrow(formScroll, Priority.ALWAYS);
         HBox.setHgrow(tbl_project, Priority.ALWAYS);
-        VBox.setVgrow(tbl_project, Priority.ALWAYS);
 
         root.setCenter(content);
 
         scene = new Scene(root);
         scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
 
-
-
         // responsive bindings so the form and table scale with the scene
         formScroll.prefWidthProperty().bind(scene.widthProperty().multiply(0.35));
         tbl_project.prefWidthProperty().bind(scene.widthProperty().multiply(0.63));
-        tbl_project.prefHeightProperty().bind(scene.heightProperty().subtract(140)); // reserve space for header/padding
+        tbl_project.prefHeightProperty().bind(scene.heightProperty().subtract(140));
 
-        tbl_project.setItems(projectList);
-        loadMaterialToListViewAsync();
-        loadCustomersAsync(); // loads customers into the combo box
+        loadProjectTableAsync();
+        loadCustomersAsync();
     }
 
     private TextField createTextField(String prompt) {
@@ -303,304 +251,342 @@ public class New_Project {
         return tf;
     }
 
-    private void selectMaterial(){
-        Item selected = list_material.getSelectionModel().getSelectedItem();
-        if(selected == null) return;
+    // =====================================================================
+    //  Calculations  (tax is based on the PAYMENT)
+    // =====================================================================
 
-
-        int availableQty = selected.getQuantity(); //stock from DB
-
-        TextInputDialog dialog = new TextInputDialog("1");
-        dialog.setTitle("Material Quantity");
-        dialog.setHeaderText("Enter Quantity for " + selected.getName() + "\nAvailable stock: " + availableQty);
-
-        Optional<String>  result = dialog.showAndWait();
-
-        result.ifPresent(q ->{
-            try{
-                int quantity = Integer.parseInt(q);
-
-                if(quantity <= 0){
-                    showAlert("Invalid Quantity", "Quantity must be greater than zero");
-                    return;
-                }
-
-                if(quantity > availableQty){
-                    showAlert("Stock Limit Exceeded", "only " + availableQty + " units available for " + selected.getName());
-                    return;
-                }
-
-                // prevent duplicate material entry
-                for(SelectedItem si: selectedItems){
-                    if(si.getItem().getId() == selected.getId()){
-                        showAlert("Duplicate Material", "This material is already added to the project.");
-                        return;
-                    }
-                }
-
-                selectedItems.add(new SelectedItem(selected, quantity));
-                updateSelectedLabel();
-
-            }catch(NumberFormatException ex){
-                showAlert("Invalid Input", "Please enter a valid number");
-            }
-        });
-
-        Platform.runLater(()->
-                list_material.getSelectionModel().clearSelection()
-                );
+    /** Accepts "1500", "1500.50", "1500,50" and "1.500,50". Empty = 0. Returns null if invalid. */
+    private BigDecimal parseMoney(String text) {
+        String s = text == null ? "" : text.trim();
+        if (s.isEmpty()) return BigDecimal.ZERO;
+        if (s.contains(",")) s = s.replace(".", "").replace(',', '.');
+        try {
+            return new BigDecimal(s).setScale(2, RoundingMode.HALF_UP);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
+    /** Tax = payment x tax rate (only if the checkbox is selected). */
+    private BigDecimal calcTax(BigDecimal payment) {
+        if (!cb.isSelected()) return BigDecimal.ZERO;
+        return payment.multiply(Config.getPercentage()).setScale(2, RoundingMode.HALF_UP);
+    }
 
-    private void updateGrossPay(){
+    private String percentText() {
+        return Config.getPercentage().multiply(HUNDRED)
+                .stripTrailingZeros().toPlainString().replace('.', ',') + " %";
+    }
 
-        BigDecimal totalMaterial =  BigDecimal.ZERO;
-        BigDecimal payment = BigDecimal.ZERO;
+    private String eur(BigDecimal value) {
+        return "€" + value.setScale(2, RoundingMode.HALF_UP).toPlainString();
+    }
 
-        for(SelectedItem sel : selectedItems){
-            totalMaterial = totalMaterial.add(sel.getTotalPrice());
-        }
-
-        try{
-            if(!txt_payment.getText().isEmpty()){
-                payment = new BigDecimal(txt_payment.getText());
-            }
-        }catch(NumberFormatException e){
-            txt_grossPay.setText("0.00");
+    /** Refreshes the tax and total labels. */
+    private void updateSummary() {
+        BigDecimal payment = parseMoney(txt_payment.getText());
+        if (payment == null) {                 // invalid text in the payment field
+            lbl_tax.setText("Steuer: -");
+            lbl_totalWithTax.setText("Gesamtbetrag (brutto): -");
             return;
         }
 
-        BigDecimal percent = cb.isSelected() ? Config.getPercentage() : BigDecimal.ZERO;
-
-        BigDecimal totalPercent = BigDecimal.ZERO;
-
-        if(cb.isSelected()){
-            BigDecimal totalWithPercent = totalMaterial.multiply(BigDecimal.ONE.add(percent));
-            totalPercent = totalWithPercent.subtract(totalMaterial);
-        }
-
-        grossPay = payment.subtract(totalMaterial.subtract(totalPercent));
-        txt_grossPay.setText(grossPay.setScale(2, RoundingMode.HALF_UP).toString());
+        BigDecimal tax = calcTax(payment);
+        lbl_tax.setText(cb.isSelected()
+                ? percentText() + " Steuer: +" + eur(tax)
+                : "Steuer: " + eur(BigDecimal.ZERO));
+        lbl_totalWithTax.setText("Gesamtbetrag (brutto): " + eur(payment.add(tax)));
     }
 
-    private void updateSelectedLabel(){
-        BigDecimal total = BigDecimal.ZERO;
+    // =====================================================================
+    //  Form <-> data
+    // =====================================================================
 
-        for(SelectedItem sel : selectedItems){
-            total = total.add(sel.getTotalPrice());
-        }
-        BigDecimal percent = cb.isSelected() ? Config.getPercentage() : BigDecimal.ZERO; // get percentage value from config
-        StringBuilder sb = new StringBuilder("Selected Items: \n");
-        BigDecimal totalWithPercent = total.multiply(BigDecimal.ONE.add(percent)).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal totalPercent = totalWithPercent.subtract(total);
+    /** Validates the form and calculates the amounts. Returns null (after showing a message) if invalid. */
+    private ProjectData readForm() {
+        String name = txt_projectName.getText().trim();
+        Register customer = cmb_customer.getSelectionModel().getSelectedItem();
 
-        lbl_totalPercent.setText("%: +$" + totalPercent);
-
-        lbl_materialCost.setText("Total Material Cost: $" + total.setScale(2, BigDecimal.ROUND_HALF_UP));
-
-
-        if(!cb.isSelected()){
-            lbl_totalPercent.setText("Percent: $0.00");
-        }else{
-            lbl_totalPercent.setText(
-                    (percent.multiply(new BigDecimal("100")).setScale(0)) + "%: +$" + totalPercent
-            );
+        if (name.isEmpty() || customer == null) {
+            showAlert(Alert.AlertType.WARNING, "Fehlende Angaben",
+                    "Bitte geben Sie einen Projektnamen ein und wählen Sie einen Kunden aus.");
+            return null;
         }
 
-        lbl_materialCostAfterPercent.setText("Total: $" + totalWithPercent);
+        LocalDate start = dt_startDate.getValue();
+        LocalDate end = dt_endDate.getValue();
+        if (start == null || end == null) {
+            showAlert(Alert.AlertType.WARNING, "Fehlende Angaben", "Start- und Enddatum dürfen nicht leer sein.");
+            return null;
+        }
+        if (end.isBefore(start)) {
+            showAlert(Alert.AlertType.WARNING, "Ungültiges Datum", "Das Enddatum darf nicht vor dem Startdatum liegen.");
+            return null;
+        }
 
-        updateGrossPay();
+        BigDecimal payment = parseMoney(txt_payment.getText());
+        if (payment == null || payment.signum() < 0) {
+            showAlert(Alert.AlertType.ERROR, "Ungültige Eingabe",
+                    "Die Zahlung muss eine gültige Zahl sein (z. B. 1500 oder 1500,50).");
+            return null;
+        }
+
+        boolean taxUsed = cb.isSelected();
+        BigDecimal taxPercentage = taxUsed ? Config.getPercentage().multiply(HUNDRED) : BigDecimal.ZERO;
+        BigDecimal taxAmount = calcTax(payment);
+
+        return new ProjectData(name, customer.getId(), cmb_projectType.getValue(), txt_location.getText().trim(),
+                start, end, payment, taxUsed, taxPercentage, taxAmount);
     }
 
+    private void clearForm() {
+        loadingData = true;
+        try {
+            txt_projectName.clear();
+            cmb_customer.setValue(null);
+            cmb_projectType.setValue(null);
+            txt_location.clear();
+            txt_payment.clear();
+            cb.setSelected(false);
+            dt_startDate.setValue(null);
+            dt_endDate.setValue(null);
+        } finally {
+            loadingData = false;
+        }
+        selectedProjectForUpdate = null;
+        tbl_project.getSelectionModel().clearSelection();
+        btnUpdate.setDisable(true);
+        updateSummary();
+    }
+
+    private void loadProjectToForm(Project project) {
+        loadingData = true;
+        try {
+            txt_projectName.setText(project.getPname());
+            cmb_projectType.setValue(project.getPtype());
+            txt_location.setText(project.getLocation());
+
+            dt_startDate.setValue(project.getStart_date() != null ? project.getStart_date().toLocalDate() : null);
+            dt_endDate.setValue(project.getEnd_date() != null ? project.getEnd_date().toLocalDate() : null);
+
+            cb.setSelected(project.isTaxUsed());
+            txt_payment.setText(project.getPayment() != null
+                    ? project.getPayment().setScale(2, RoundingMode.HALF_UP).toPlainString() : "");
+
+            cmb_customer.setValue(null);
+            for (Register r : customers) {
+                if (r.getId() == project.getCid()) {
+                    cmb_customer.getSelectionModel().select(r);
+                    break;
+                }
+            }
+        } finally {
+            loadingData = false;
+        }
+        updateSummary();
+    }
+
+    // =====================================================================
+    //  Add / Update / Delete
+    // =====================================================================
     private void addProjectAction() {
-        if (txt_projectName.getText().isEmpty() || cmb_customer.getSelectionModel().getSelectedItem() == null ) {
-            showAlert("Error", "Please fill project name and select a customer.");
+        // prevent adding a new project while editing an existing project
+        if (selectedProjectForUpdate != null) {
+            showAlert(Alert.AlertType.WARNING, "Warnung",
+                    "Sie bearbeiten gerade ein Projekt. Bitte aktualisieren Sie es oder klicken Sie auf „Leeren“, bevor Sie ein neues Projekt hinzufügen.");
             return;
         }
 
-        LocalDate startDate = dt_startDate.getValue();
-        LocalDate endDate = dt_endDate.getValue();
-        if(startDate == null || endDate == null){
-            showAlert("Error", "Start and End Dates cannot be empty");
-            return;
-        }
-
-        BigDecimal actualCost = BigDecimal.ZERO;
-        BigDecimal payment = BigDecimal.ZERO;
-
-        try{
-            if(!txt_payment.getText().isEmpty()){
-                payment = new BigDecimal(txt_payment.getText());
-            }
-
-        }catch(NumberFormatException e){
-            showAlert("Invalid Input", "Actual cost and Payment must be a valid numbers.");
-            return;
-        }
+        ProjectData data = readForm();
+        if (data == null) return;
 
         Task<Integer> task = new Task<>() {
             @Override
-            protected Integer call() {
-                int projectId = addProject();
-                if (projectId > 0) addProjectMaterial(projectId, selectedItems);
-                return projectId;
+            protected Integer call() throws Exception {
+                return insertProject(data);
             }
         };
-
-        task.setOnSucceeded(e -> {
-            int projectId = task.getValue();
-            if (projectId > 0) {
-                loadProjectTableAsync();
-                clearForm();
-                message.setText("Project Added Successfully!");
-                PauseTransition pause = new PauseTransition(Duration.seconds(3));
-                pause.setOnFinished(ev -> message.setText(""));
-                pause.play();
-            } else showAlert("Error", "Failed to add project.");
-        });
-
-        new Thread(task).start();
+        task.setOnSucceeded(e -> afterSave("Das Projekt wurde erfolgreich hinzugefügt!"));
+        task.setOnFailed(e -> showAlert(Alert.AlertType.ERROR, "Datenbankfehler", task.getException().getMessage()));
+        runAsync(task);
     }
 
+    private void handleUpdate() {
+        if (selectedProjectForUpdate == null) {
+            showAlert(Alert.AlertType.WARNING, "Keine Auswahl", "Bitte wählen Sie zuerst ein Projekt aus.");
+            return;
+        }
 
-    private void clearForm() {
-        txt_projectName.clear();
-        cmb_customer.getSelectionModel().clearSelection();
-        cmb_projectType.getSelectionModel().clearSelection();
-        txt_location.clear();
-        txt_payment.clear();
-        txt_grossPay.setText("0");
-        selectedItems.clear();
-        updateSelectedLabel();
-        dt_startDate.setValue(null);
-        dt_endDate.setValue(null);
-        selectedProjectForUpdate = null;
-        btnUpdate.setDisable(true);
-    }
+        ProjectData data = readForm();
+        if (data == null) return;
 
-    private void setupProjectTable() {
-        tbl_project.getColumns().clear();
+        int projectId = selectedProjectForUpdate.getPid();
 
-        TableColumn<Project, Integer> pidCol = new TableColumn<>("PID");
-        pidCol.setCellValueFactory(new PropertyValueFactory<>("pid"));
-        pidCol.setPrefWidth(20);
-
-        TableColumn<Project, String> pnameCol = new TableColumn<>("Project Name");
-        pnameCol.setCellValueFactory(new PropertyValueFactory<>("pname"));
-        pnameCol.setPrefWidth(100);
-
-        TableColumn<Project, Integer> cidCol = new TableColumn<>("CID");
-        cidCol.setCellValueFactory(new PropertyValueFactory<>("cid"));
-        cidCol.setPrefWidth(20);
-
-        TableColumn<Project, String> cNameCol = new TableColumn<>("Customer Name");
-        cNameCol.setCellValueFactory(new PropertyValueFactory<>("cname"));
-        cNameCol.setPrefWidth(120);
-
-        TableColumn<Project, String> ptypeCol = new TableColumn<>("Project Type");
-        ptypeCol.setCellValueFactory(new PropertyValueFactory<>("ptype"));
-        ptypeCol.setPrefWidth(80);
-
-        TableColumn<Project, String> locationCol = new TableColumn<>("Location");
-        locationCol.setCellValueFactory(new PropertyValueFactory<>("location"));
-        locationCol.setPrefWidth(100);
-
-        TableColumn<Project, Date> sDateCol = new TableColumn<>("Start Date");
-        sDateCol.setCellValueFactory(new PropertyValueFactory<>("start_date"));
-        sDateCol.setPrefWidth(100);
-
-        TableColumn<Project, Date> eDateCol = new TableColumn<>("End Date");
-        eDateCol.setCellValueFactory(new PropertyValueFactory<>("end_date"));
-        eDateCol.setPrefWidth(100);
-
-        TableColumn<Project, BigDecimal> paymentCol = new TableColumn<>("Payment $");
-        paymentCol.setCellValueFactory(new PropertyValueFactory<>("payment"));
-        formatAsCurrency(paymentCol);
-        paymentCol.setPrefWidth(100);
-
-        TableColumn<Project, BigDecimal> grossPayCol = new TableColumn<>("Gross Pay $");
-        grossPayCol.setCellValueFactory(new PropertyValueFactory<>("grossPay"));
-        formatAsCurrency(grossPayCol);
-        grossPayCol.setPrefWidth(100);
-
-
-
-        tbl_project.getColumns().addAll(pidCol, pnameCol, cidCol, cNameCol, ptypeCol, locationCol,
-                sDateCol, eDateCol, paymentCol, grossPayCol);
-
-        tbl_project.setRowFactory(tv -> {
-            TableRow<Project> row = new TableRow<>();
-            ContextMenu menu = new ContextMenu();
-            MenuItem delete = new MenuItem("Delete");
-            delete.getStyleClass().add("warning");
-            delete.setOnAction(e -> {
-                Project selected = row.getItem();
-                if(selected == null) return;
-
-                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-                alert.setTitle("Confirm Delete");
-                alert.setHeaderText("Delete Project " + selected.getPname());
-                alert.setContentText("Are you sure you want to delete this project?");
-
-                Optional<ButtonType> result = alert.showAndWait();
-
-                if(result.isPresent() && result.get() == ButtonType.OK){
-                    deleteProjectAsync(selected.getPid());
-                }
-            });
-            menu.getItems().add(delete);
-
-            row.setOnMouseClicked(event -> {
-                if (!row.isEmpty()) {
-
-                    if(event.getClickCount() == 1 && event.getButton() == MouseButton.PRIMARY){
-                        selectedProjectForUpdate = row.getItem();
-                        loadProjectToForm(selectedProjectForUpdate);
-                        btnUpdate.setDisable(false);
-                    }
-
-                    if (event.getClickCount() == 2 && event.getButton() == MouseButton.PRIMARY) {
-                        Project_Details details = new Project_Details(row.getItem().getPid());
-                        SceneManager.showScene(details.getScene());
-                    } else if (event.getButton() == MouseButton.SECONDARY) {
-                        menu.show(row, event.getScreenX(), event.getScreenY());
-                    }
-                }
-            });
-            return row;
-        });
-    }
-
-    private void loadMaterialToListViewAsync() {
-        Task<ObservableList<Item>> task = new Task<>() {
+        Task<Void> task = new Task<>() {
             @Override
-            protected ObservableList<Item> call() throws Exception {
-                ObservableList<Item> matItems = FXCollections.observableArrayList();
+            protected Void call() throws Exception {
+                updateProject(projectId, data);
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> afterSave("Das Projekt wurde erfolgreich aktualisiert!"));
+        task.setOnFailed(e -> showAlert(Alert.AlertType.ERROR, "Datenbankfehler", task.getException().getMessage()));
+        runAsync(task);
+    }
+
+    private void deleteProjectAsync(int id) {
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
                 try (Connection conn = DatabaseConnection.getConnection();
-                     PreparedStatement pst = conn.prepareStatement("SELECT id, name, price, quantity FROM material");
-                     ResultSet rs = pst.executeQuery()) {
-                    while (rs.next()) {
-                        matItems.add(new Item(rs.getInt("id"), rs.getString("name"), rs.getBigDecimal("price"), rs.getInt("quantity")));
+                     PreparedStatement pst = conn.prepareStatement("DELETE FROM project WHERE project_id = ?")) {
+                    pst.setInt(1, id);
+                    pst.executeUpdate();
+                }
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> {
+            if (selectedProjectForUpdate != null && selectedProjectForUpdate.getPid() == id) {
+                clearForm();
+            }
+            loadProjectTableAsync();
+        });
+        task.setOnFailed(e -> showAlert(Alert.AlertType.ERROR, "Datenbankfehler", task.getException().getMessage()));
+        runAsync(task);
+    }
+
+    private void afterSave(String successMessage) {
+        loadProjectTableAsync();
+        clearForm();
+        message.setText(successMessage);
+        PauseTransition pause = new PauseTransition(Duration.seconds(3));
+        pause.setOnFinished(ev -> message.setText(""));
+        pause.play();
+    }
+
+    // =====================================================================
+    //  Database
+    //  (The material / project_material tables and the actual_cost column
+    //   stay in the database for future use; this page does not touch them,
+    //   except actual_cost which now simply holds the payment.)
+    // =====================================================================
+    private static final String INSERT_SQL =
+            "INSERT INTO project (project_name, customer_id, project_type, project_location, start_date, end_date, "
+                    + "actual_cost, payment, tax_used, tax_percentage, tax_amount) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+
+    private static final String UPDATE_SQL = """
+            UPDATE project
+            SET project_name = ?, customer_id = ?, project_type = ?, project_location = ?,
+                start_date = ?, end_date = ?, actual_cost = ?, payment = ?,
+                tax_used = ?, tax_percentage = ?, tax_amount = ?
+            WHERE project_id = ?
+            """;
+
+    private void bindProject(PreparedStatement pst, ProjectData d) throws SQLException {
+        pst.setString(1, d.name());
+        pst.setInt(2, d.customerId());
+        pst.setString(3, d.type());
+        pst.setString(4, d.location());
+        pst.setDate(5, Date.valueOf(d.start()));
+        pst.setDate(6, Date.valueOf(d.end()));
+        pst.setBigDecimal(7, d.payment());      // actual_cost = payment (no material deduction anymore)
+        pst.setBigDecimal(8, d.payment());
+        pst.setBoolean(9, d.taxUsed());
+        pst.setBigDecimal(10, d.taxPercentage());
+        pst.setBigDecimal(11, d.taxAmount());
+    }
+
+    private int insertProject(ProjectData d) throws SQLException {
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pst = conn.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS)) {
+            bindProject(pst, d);
+            pst.executeUpdate();
+            try (ResultSet rs = pst.getGeneratedKeys()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private void updateProject(int projectId, ProjectData d) throws SQLException {
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pst = conn.prepareStatement(UPDATE_SQL)) {
+            bindProject(pst, d);
+            pst.setInt(12, projectId);
+            if (pst.executeUpdate() == 0) {
+                throw new SQLException("Das Projekt wurde nicht gefunden.");
+            }
+        }
+    }
+
+    // =====================================================================
+    //  Loading (table, customers)
+    // =====================================================================
+
+    /** Loads the projects, filtered by the current text of the search field. */
+    private void loadProjectTableAsync() {
+        String keyword = txt_search == null ? "" : txt_search.getText().trim();
+
+        Task<List<Project>> task = new Task<>() {
+            @Override
+            protected List<Project> call() throws Exception {
+                List<Project> projects = new ArrayList<>();
+                String sql = """
+                        SELECT p.project_id, p.project_name, p.customer_id,
+                               CASE WHEN c.id IS NULL THEN 'Gelöschter Kunde'
+                                    ELSE TRIM(COALESCE(c.name, '') || ' ' || COALESCE(c.last_name, '')) END AS customer_name,
+                               p.project_type, p.project_location, p.start_date, p.end_date,
+                               p.payment, p.actual_cost, p.tax_used, p.tax_percentage, p.tax_amount
+                        FROM project p
+                        LEFT JOIN customer_details c ON p.customer_id = c.id
+                        WHERE ? = ''
+                           OR p.project_name LIKE ? OR c.name LIKE ? OR c.last_name LIKE ?
+                           OR p.project_type LIKE ? OR p.project_location LIKE ?
+                        ORDER BY p.project_id DESC
+                        """;
+                try (Connection conn = DatabaseConnection.getConnection();
+                     PreparedStatement pst = conn.prepareStatement(sql)) {
+                    String like = "%" + keyword + "%";
+                    pst.setString(1, keyword);
+                    for (int i = 2; i <= 6; i++) pst.setString(i, like);
+
+                    try (ResultSet rs = pst.executeQuery()) {
+                        while (rs.next()) {
+                            projects.add(new Project(
+                                    rs.getInt("project_id"),
+                                    rs.getString("project_name"),
+                                    rs.getInt("customer_id"),
+                                    rs.getString("customer_name"),
+                                    rs.getString("project_type"),
+                                    rs.getString("project_location"),
+                                    rs.getDate("start_date"),
+                                    rs.getDate("end_date"),
+                                    rs.getBigDecimal("payment"),
+                                    rs.getBigDecimal("actual_cost"),
+                                    rs.getBoolean("tax_used"),
+                                    rs.getBigDecimal("tax_percentage"),
+                                    rs.getBigDecimal("tax_amount")
+                            ));
+                        }
                     }
                 }
-                return matItems;
+                return projects;
             }
         };
 
-        task.setOnSucceeded(e -> items.setAll(task.getValue()));
-        new Thread(task).start();
+        task.setOnSucceeded(e -> projectList.setAll(task.getValue()));
+        task.setOnFailed(e -> showAlert(Alert.AlertType.ERROR, "Datenbankfehler", task.getException().getMessage()));
+        runAsync(task);
     }
 
-    // new: load customers into the combo box asynchronously
     private void loadCustomersAsync() {
-        Task<ObservableList<Register>> task = new Task<>() {
+        Task<List<Register>> task = new Task<>() {
             @Override
-            protected ObservableList<Register> call() {
-                ObservableList<Register> list = FXCollections.observableArrayList();
-                String query = "SELECT * FROM customer_details";
+            protected List<Register> call() throws Exception {
+                List<Register> list = new ArrayList<>();
                 try (Connection conn = DatabaseConnection.getConnection();
                      Statement stmt = conn.createStatement();
-                     ResultSet rs = stmt.executeQuery(query)) {
+                     ResultSet rs = stmt.executeQuery("SELECT * FROM customer_details")) {
 
                     while (rs.next()) {
                         list.add(new Register(
@@ -615,532 +601,113 @@ public class New_Project {
                                 rs.getString("email")
                         ));
                     }
-                } catch (SQLException e) {
-                    e.printStackTrace();
                 }
                 return list;
             }
         };
-
-        task.setOnSucceeded(e ->{
-            customers.setAll(task.getValue());
-        });
-        new Thread(task).start();
+        task.setOnSucceeded(e -> customers.setAll(task.getValue()));
+        runAsync(task);
     }
 
-    private void loadProjectTableAsync() {
-        Task<ObservableList<Project>> task = new Task<>() {
+    // =====================================================================
+    //  Table
+    // =====================================================================
+    private void setupProjectTable() {
+        tbl_project.getColumns().clear();
+
+        TableColumn<Project, Integer> pidCol = new TableColumn<>("PID");
+        pidCol.setCellValueFactory(new PropertyValueFactory<>("pid"));
+        pidCol.setPrefWidth(20);
+
+        TableColumn<Project, String> pnameCol = new TableColumn<>("Projekt Name");
+        pnameCol.setCellValueFactory(new PropertyValueFactory<>("pname"));
+        pnameCol.setPrefWidth(100);
+
+        TableColumn<Project, Integer> cidCol = new TableColumn<>("CID");
+        cidCol.setCellValueFactory(new PropertyValueFactory<>("cid"));
+        cidCol.setPrefWidth(20);
+
+        TableColumn<Project, String> cNameCol = new TableColumn<>("Kunde Name");
+        cNameCol.setCellValueFactory(new PropertyValueFactory<>("cname"));
+        cNameCol.setPrefWidth(120);
+
+        TableColumn<Project, String> ptypeCol = new TableColumn<>("Projektart");
+        ptypeCol.setCellValueFactory(new PropertyValueFactory<>("ptype"));
+        ptypeCol.setPrefWidth(80);
+
+        TableColumn<Project, String> locationCol = new TableColumn<>("Projektstandort");
+        locationCol.setCellValueFactory(new PropertyValueFactory<>("location"));
+        locationCol.setPrefWidth(100);
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
+        TableColumn<Project, Date> sDateCol = new TableColumn<>("Startdatum");
+        sDateCol.setCellValueFactory(new PropertyValueFactory<>("start_date"));
+        sDateCol.setCellFactory(column -> new TableCell<>() {
             @Override
-            protected ObservableList<Project> call() throws Exception {
-                ObservableList<Project> projects = FXCollections.observableArrayList();
-                String query = """
-                        SELECT p.project_id,
-                        p.project_name,
-                        p.customer_id,
-                        COALESCE(c.name, 'Deleted Customer') AS customer_name,
-                        p.project_type,
-                        p.project_location,
-                        p.start_date,
-                        p.end_date,
-                        p.payment,
-                        p.actual_cost,
-                        p.tax_used,
-                        p.tax_percentage,
-                        p.tax_amount
-                        FROM project p
-                        LEFT JOIN customer_details c ON p.customer_id = c.id
-                        """;
-                try (Connection conn = DatabaseConnection.getConnection();
-                     PreparedStatement pst = conn.prepareStatement(query);
-                     ResultSet rs = pst.executeQuery()) {
-                    while (rs.next()) {
-                        projects.add(new Project(
-                                rs.getInt("project_id"),
-                                rs.getString("project_name"),
-                                rs.getInt("customer_id"),
-                                rs.getString("customer_name"),
-                                rs.getString("project_type"),
-                                rs.getString("project_location"),
-                                rs.getDate("start_date"),
-                                rs.getDate("end_date"),
-                                rs.getBigDecimal("payment"),
-                                rs.getBigDecimal("actual_cost"),
-                                rs.getBoolean("tax_used"),
-                                rs.getBigDecimal("tax_percentage"),
-                                rs.getBigDecimal("tax_amount")
-                        ));
-                    }
-                   // System.out.println("Loaded projects: " + projects.size());
-                }
-                return projects;
-            }
-        };
-
-        task.setOnSucceeded(e ->{
-                projectList.setAll(task.getValue());
-                tbl_project.setItems(task.getValue());
-        });
-        new Thread(task).start();
-    }
-
-    //search projects by project name, customer name, or project type
-    private void searchProjectsAsync(String keyword){
-        Task<ObservableList<Project>> task = new Task<>(){
-            @Override
-            protected ObservableList<Project> call() throws Exception{
-                ObservableList<Project> list = FXCollections.observableArrayList();
-                String sql = """
-                        SELECT p.project_id,
-                        p.project_name,
-                        p.customer_id,
-                        COALESCE(c.name, 'Deleted Customer') AS customer_name,
-                        p.project_type,
-                        p.project_location,
-                        p.start_date,
-                        p.end_date,
-                        p.payment,
-                        p.actual_cost,
-                        p.tax_used,
-                        p.tax_percentage,
-                        p.tax_amount
-                        FROM project p
-                        LEFT JOIN customer_details c ON p.customer_id = c.id
-                        WHERE p.project_name LIKE ? OR c.name LIKE ? OR p.project_type LIKE ?
-                        """;
-                try(Connection conn = DatabaseConnection.getConnection();
-                PreparedStatement pst = conn.prepareStatement(sql)){
-                    pst.setString(1, "%" + keyword + "%");
-                    pst.setString(2, "%" + keyword + "%");
-                    pst.setString(3, "%" + keyword + "%");
-
-                    ResultSet rs = pst.executeQuery();
-                    while(rs.next()){
-                        list.add(new Project(
-                                rs.getInt("project_id"),
-                                rs.getString("project_name"),
-                                rs.getInt("customer_id"),
-                                rs.getString("customer_name"),
-                                rs.getString("project_type"),
-                                rs.getString("project_location"),
-                                rs.getDate("start_date"),
-                                rs.getDate("end_date"),
-                                rs.getBigDecimal("payment"),
-                                rs.getBigDecimal("actual_cost"),
-                                rs.getBoolean("tax_used"),
-                                rs.getBigDecimal("tax_percentage"),
-                                rs.getBigDecimal("tax_amount")
-                        ));
-                    }
-                }catch(SQLException e){
-                    e.printStackTrace();
-                }
-                return list;
-            }
-        };
-        task.setOnSucceeded(e-> tbl_project.setItems(task.getValue()));
-        new Thread(task).start();
-    }
-
-
-    private void deleteProjectAsync(int id) {
-        Task<Boolean> task = new Task<>() {
-            @Override
-            protected Boolean call() {
-                return deleteProject(id);
-            }
-        };
-        task.setOnSucceeded(e -> loadProjectTableAsync());
-        new Thread(task).start();
-    }
-
-    private int addProject() {
-        int projectId = 0;
-        Register selectedCustomer = cmb_customer.getSelectionModel().getSelectedItem();
-        if (selectedCustomer == null) return 0;
-
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pst = conn.prepareStatement(
-                     "INSERT INTO project" +
-                             "(project_name, customer_id, project_type, project_location, start_date, end_date, actual_cost, payment, tax_used, tax_percentage, tax_amount)" +
-                             " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                     Statement.RETURN_GENERATED_KEYS)) {
-            pst.setString(1, txt_projectName.getText());
-            pst.setInt(2, selectedCustomer.getId()); // use selected customer's id
-            pst.setString(3, cmb_projectType.getValue());
-            pst.setString(4, txt_location.getText());
-            pst.setDate(5, Date.valueOf(dt_startDate.getValue()));
-            pst.setDate(6, Date.valueOf(dt_endDate.getValue()));
-            pst.setBigDecimal(7, new BigDecimal(txt_grossPay.getText()));
-            pst.setBigDecimal(8, new BigDecimal(txt_payment.getText()));
-
-            boolean taxUsed = cb.isSelected();
-
-            BigDecimal taxPercentage = taxUsed
-                    ? Config.getPercentage().multiply(new BigDecimal("100"))
-                    : BigDecimal.ZERO;
-
-            BigDecimal taxAmount = BigDecimal.ZERO;
-
-            if(taxUsed){
-                BigDecimal totalMaterial = BigDecimal.ZERO;
-
-                for(SelectedItem si : selectedItems){
-                    totalMaterial = totalMaterial.add(si.getTotalPrice());
-                }
-                taxAmount = totalMaterial.multiply(Config.getPercentage());
-            }
-
-            pst.setBoolean(9, taxUsed);
-            pst.setBigDecimal(10, taxPercentage);
-            pst.setBigDecimal(11, taxAmount);
-
-            pst.executeUpdate();
-
-            ResultSet rs = pst.getGeneratedKeys();
-            if (rs.next()) projectId = rs.getInt(1);
-
-        } catch (SQLException e) { e.printStackTrace(); }
-        return projectId;
-    }
-
-    // load project names
-
-    private void addProjectMaterial(int projectId, List<SelectedItem> selectedItems){
-
-        if(selectedItems.isEmpty()) return;
-
-        String checkStockSql = "SELECT quantity FROM material WHERE id = ?";
-        String updateStockSql = "UPDATE material SET quantity = quantity - ? WHERE id = ?";
-        String insertPMsql = """
-                INSERT INTO project_material 
-                (project_id, material_id, quantity, unit_price, total_price)
-                VALUES (?,?,?,?,?)
-                """;
-        Connection conn = null;
-
-        try{
-            conn = DatabaseConnection.getConnection();
-            conn.setAutoCommit(false);
-
-            try(PreparedStatement checkStock = conn.prepareStatement(checkStockSql);
-                PreparedStatement updateStock = conn.prepareStatement(updateStockSql);
-                PreparedStatement insertPM = conn.prepareStatement(insertPMsql)) {
-
-                for (SelectedItem sel : selectedItems) {
-                    int materialId = sel.getItem().getId();
-                    int usedQty = sel.getQuantity();
-
-                    checkStock.setInt(1, materialId);
-                    ResultSet rs = checkStock.executeQuery();
-
-                    if(!rs.next() || rs.getInt("quantity") < usedQty){
-                        throw new SQLException("Not enough stock for material: " + sel.getItem().getName());
-                    }
-
-                    // subtract from material table
-                    updateStock.setInt(1, usedQty);
-                    updateStock.setInt(2, materialId);
-                    updateStock.executeUpdate();
-
-                    // insert into project_material
-                    insertPM.setInt(1, projectId);
-                    insertPM.setInt(2, materialId);
-                    insertPM.setInt(3, usedQty);
-                    insertPM.setBigDecimal(4, sel.getItem().getPrice());
-                    insertPM.setBigDecimal(5, sel.getTotalPrice());
-                    insertPM.executeUpdate();
-                }
-
-                conn.commit(); //success
-
-            }catch(Exception ex){
-                    conn.rollback(); //undo everything
-                Platform.runLater(()->
-                        showAlert("Stock Error", ex.getMessage()));
-            }
-
-        }catch(SQLException e){
-            e.printStackTrace();
-        }finally {
-            try{
-                if(conn !=null) conn.setAutoCommit(true);
-            }catch(SQLException ignored){}
-        }
-    }
-
-    private void loadProjectToForm(Project project){
-
-        loadingData = true;
-
-        txt_projectName.setText(project.getPname());
-        cmb_projectType.setValue(project.getPtype());
-        txt_location.setText(project.getLocation());
-
-        dt_startDate.setValue(project.getStart_date().toLocalDate());
-        dt_endDate.setValue(project.getEnd_date().toLocalDate());
-
-        cb.setSelected(project.isTaxUsed());
-
-        // load payment only
-        txt_payment.setText(
-                project.getPayment().setScale(2, RoundingMode.HALF_UP).toString()
-        );
-
-        for(Register r : customers){
-            if(r.getId() == project.getCid()){
-                cmb_customer.getSelectionModel().select(r);
-                break;
-            }
-        }
-        loadProjectMaterials(project.getPid());
-
-        loadingData = false;
-
-        updateGrossPay();
-    }
-
-    private void loadProjectMaterials(int projectId){
-
-        selectedItems.clear();
-        String sql = """
-                SELECT pm.material_id, pm.quantity, pm.unit_price,
-                     m.name 
-                FROM project_material pm 
-                JOIN material m ON pm.material_id = m.id
-                WHERE pm.project_id = ?
-                """;
-
-        try(Connection conn = DatabaseConnection.getConnection();
-        PreparedStatement pst = conn.prepareStatement(sql)){
-
-            pst.setInt(1, projectId);
-            ResultSet rs = pst.executeQuery();
-
-            while(rs.next()){
-                int materialId = rs.getInt("material_id");
-                String name = rs.getString("name");
-                BigDecimal price = rs.getBigDecimal("unit_price");
-                int quantity = rs.getInt("quantity");
-
-                Item item = new Item(materialId, name, price, 0);
-                //stock not needed here
-                selectedItems.add(new SelectedItem(item, quantity));
-            }
-            updateSelectedLabel();
-
-        }catch(SQLException e){
-            e.printStackTrace();
-        }
-
-
-    }
-
-    private void handleUpdate(){
-        if(selectedProjectForUpdate == null){
-            showAlert("No Selection", " Please select a project to update");
-            return;
-        }
-
-        if(txt_projectName.getText().isEmpty() || cmb_customer.getSelectionModel().getSelectedItem() == null){
-            showAlert("Error", "Please fill project name and select a customer.");
-            return;
-        }
-
-        Task<Boolean> task = new Task<>(){
-            protected Boolean call(){
-
-                boolean projectUpdated = updateProject(selectedProjectForUpdate.getPid());
-
-                if(projectUpdated){
-                    //updates material table
-                    updateProjectMaterials(selectedProjectForUpdate.getPid(), selectedItems);
-                    return true;
-                }else return false;
-            }
-        };
-
-        task.setOnSucceeded(e ->{
-            if(task.getValue()){
-                loadProjectTableAsync();
-                clearForm();
-                message.setText("Project Updated Successfully!");
-                PauseTransition pause = new PauseTransition(Duration.seconds(3));
-                pause.setOnFinished(ev -> message.setText(""));
-                pause.play();
-            }else{
-                showAlert("Error", "Failed to update project.");
+            protected void updateItem(Date date, boolean empty) {
+                super.updateItem(date, empty);
+                setText(empty || date == null ? null : date.toLocalDate().format(formatter));
             }
         });
-        new Thread(task).start();
-    }
 
-    private boolean updateProject(int projectId){
-
-        Register selectedCustomer = cmb_customer.getSelectionModel().getSelectedItem();
-        if(selectedCustomer == null)return false;
-
-        String sql = """
-                UPDATE project
-                SET project_name = ?,
-                customer_id = ?,
-                project_type = ?,
-                project_location = ?,
-                start_date = ?,
-                end_date = ?,
-                actual_cost = ?,
-                payment = ?,
-                tax_used = ?,
-                tax_percentage = ?,
-                tax_amount = ?
-                WHERE project_id = ?
-                """;
-
-        try(Connection conn = DatabaseConnection.getConnection();
-        PreparedStatement pst = conn.prepareStatement(sql)){
-
-            pst.setString(1, txt_projectName.getText());
-            pst.setInt(2, selectedCustomer.getId());
-            pst.setString(3, cmb_projectType.getValue());
-            pst.setString(4, txt_location.getText());
-            pst.setDate(5, Date.valueOf(dt_startDate.getValue()));
-            pst.setDate(6, Date.valueOf(dt_endDate.getValue()));
-            pst.setBigDecimal(7, new BigDecimal(txt_grossPay.getText()));
-            pst.setBigDecimal(8, new BigDecimal(txt_payment.getText()));
-
-            //Tax fields
-            boolean taxUsed = cb.isSelected();
-
-            BigDecimal taxPercentage = taxUsed
-                    ? Config.getPercentage().multiply(new BigDecimal("100"))
-                    : BigDecimal.ZERO;
-
-            BigDecimal taxAmount = BigDecimal.ZERO;
-
-            if(taxUsed){
-                BigDecimal totalMaterial = BigDecimal.ZERO;
-
-                for(SelectedItem si : selectedItems){
-                    totalMaterial = totalMaterial.add(si.getTotalPrice());
-                }
-                taxAmount = totalMaterial.multiply(Config.getPercentage());
+        TableColumn<Project, Date> eDateCol = new TableColumn<>("Enddatum");
+        eDateCol.setCellValueFactory(new PropertyValueFactory<>("end_date"));
+        eDateCol.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(Date date, boolean empty) {
+                super.updateItem(date, empty);
+                setText(empty || date == null ? null : date.toLocalDate().format(formatter));
             }
+        });
 
-            pst.setBoolean(9, taxUsed);
-            pst.setBigDecimal(10, taxPercentage);
-            pst.setBigDecimal(11, taxAmount);
+        TableColumn<Project, BigDecimal> paymentCol = new TableColumn<>("Zahlung €");
+        paymentCol.setCellValueFactory(new PropertyValueFactory<>("payment"));
+        formatAsCurrency(paymentCol);
+        paymentCol.setPrefWidth(100);
 
-            pst.setInt(12, projectId);
+        tbl_project.getColumns().addAll(pidCol, pnameCol, cidCol, cNameCol, ptypeCol, locationCol,
+                sDateCol, eDateCol, paymentCol);
 
-            return pst.executeUpdate() > 0;
+        tbl_project.setRowFactory(tv -> {
+            TableRow<Project> row = new TableRow<>();
+            ContextMenu menu = new ContextMenu();
+            MenuItem delete = new MenuItem("löschen");
+            delete.getStyleClass().add("Warnung");
+            delete.setOnAction(e -> {
+                Project selected = row.getItem();
+                if (selected == null) return;
 
-        }catch(SQLException e){
-            e.printStackTrace();
-            return false;
-        }
-    }
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+                alert.setTitle("Löschen bestätigen");
+                alert.setHeaderText("Projekt löschen: " + selected.getPname());
+                alert.setContentText("Sind Sie sicher?");
 
-    private void updateProjectMaterials(int projectId, List<SelectedItem> newSelectedItems){
+                Optional<ButtonType> result = alert.showAndWait();
+                if (result.isPresent() && result.get() == ButtonType.OK) {
+                    deleteProjectAsync(selected.getPid());
+                }
+            });
+            menu.getItems().add(delete);
 
+            row.setOnMouseClicked(event -> {
+                if (row.isEmpty()) return;
 
-        String checkStockSql = "SELECT quantity FROM material WHERE id = ?";
-        String getOldSql = "SELECT material_id, quantity FROM project_material WHERE project_id = ?";
-        String restoreStockSql = "UPDATE material SET quantity = quantity + ? WHERE id = ?";
-        String reduceStockSql = "UPDATE material SET quantity = quantity - ? WHERE id = ?";
-        String deleteSql = "DELETE FROM project_material WHERE project_id = ?";
-        String insertSql = """
-                INSERT INTO project_material (project_id, material_id, quantity, unit_price, total_price) VALUES (?,?,?,?,?)
-                """;
-        try(Connection conn = DatabaseConnection.getConnection()){
-            conn.setAutoCommit(false);          // start transaction
-            try(
-                PreparedStatement getOld = conn.prepareStatement(getOldSql);
-                PreparedStatement restoreStock = conn.prepareStatement(restoreStockSql);
-                PreparedStatement checkStock = conn.prepareStatement(checkStockSql);
-                PreparedStatement reduceStock = conn.prepareStatement(reduceStockSql);
-                PreparedStatement deleteStmt = conn.prepareStatement(deleteSql);
-                PreparedStatement insertStmt = conn.prepareStatement(insertSql)
-            ){
-
-                // 1. get old materials to restore stock
-                getOld.setInt(1, projectId);
-                ResultSet rs = getOld.executeQuery();
-                while(rs.next()){
-                    int materialId = rs.getInt("material_id");
-                    int oldQty = rs.getInt("quantity");
-
-                    // restores stock
-                    restoreStock.setInt(1, oldQty);
-                    restoreStock.setInt(2, materialId);
-                    restoreStock.executeUpdate();
+                if (event.getClickCount() == 1 && event.getButton() == MouseButton.PRIMARY) {
+                    selectedProjectForUpdate = row.getItem();
+                    loadProjectToForm(selectedProjectForUpdate);
+                    btnUpdate.setDisable(false);
                 }
 
-                // 2. deletes all old materials
-                deleteStmt.setInt(1, projectId);
-                deleteStmt.executeUpdate();
-
-                // 3.Inserts currently selected material and update stock
-                for(SelectedItem sel : newSelectedItems){
-
-                    int materialId = sel.getItem().getId();
-                    int newQty = sel.getQuantity();
-
-                    // checks stock before reducing
-                    checkStock.setInt(1, materialId);
-                    ResultSet stockRs = checkStock.executeQuery();
-                    if(!stockRs.next()){
-                        throw new SQLException("Material not found (ID: " + materialId + ")" );
-                    }
-
-                    int availableStock = stockRs.getInt("quantity");
-
-                    if(availableStock < newQty){
-                        throw new SQLException("Not enough stock for material ID: " + materialId +
-                        ". Available: " + availableStock +
-                        ", Requested: " + newQty
-                        );
-                    }
-
-                    //reduces stock
-                    reduceStock.setInt(1, newQty);
-                    reduceStock.setInt(2, materialId);
-                    reduceStock.executeUpdate();
-
-                    //inserts new record
-                    insertStmt.setInt(1, projectId);
-                    insertStmt.setInt(2, materialId);
-                    insertStmt.setInt(3,newQty);
-                    insertStmt.setBigDecimal(4, sel.getItem().getPrice());
-                    insertStmt.setBigDecimal(5, sel.getTotalPrice());
-                    insertStmt.addBatch();
-
-                    insertStmt.executeUpdate();
+                if (event.getClickCount() == 2 && event.getButton() == MouseButton.PRIMARY) {
+                    Project_Details details = new Project_Details(row.getItem().getPid());
+                    SceneManager.showScene(details.getScene());
+                } else if (event.getButton() == MouseButton.SECONDARY) {
+                    menu.show(row, event.getScreenX(), event.getScreenY());
                 }
-                //insertStmt.executeBatch();
-                conn.commit();
-
-            }catch(SQLException e){
-                conn.rollback();
-                Platform.runLater(() -> showAlert("Datebase Error", " Failed to update materials: " + e.getMessage()));
-            }
-
-        }catch(SQLException e){
-            e.printStackTrace();
-        }
-
-    }
-
-    private boolean deleteProject(int projectId){
-        try(Connection conn = DatabaseConnection.getConnection();
-            PreparedStatement pst = conn.prepareStatement("DELETE FROM project WHERE project_id = ?")){
-
-            pst.setInt(1, projectId);
-            int rowsAffected = pst.executeUpdate();
-            return rowsAffected > 0;
-
-        }catch(SQLException e){
-            e.printStackTrace();
-            return false;
-        }
+            });
+            return row;
+        });
     }
 
     private void formatAsCurrency(TableColumn<Project, BigDecimal> column) {
@@ -1151,14 +718,23 @@ public class New_Project {
                 if (empty || value == null) {
                     setText(null);
                 } else {
-                    setText("$" + value.setScale(2, BigDecimal.ROUND_HALF_UP));
+                    setText("€" + value.setScale(2, RoundingMode.HALF_UP));
                 }
             }
         });
     }
 
-    private void showAlert(String title, String msg) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+    // =====================================================================
+    //  Helpers
+    // =====================================================================
+    private void runAsync(Task<?> task) {
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String msg) {
+        Alert alert = new Alert(type);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(msg);

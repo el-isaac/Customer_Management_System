@@ -1,0 +1,16 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Java compiled files
+*.class
+out/
+target/
+build/
+
+# Gradle
+.gradle/
+
+# Operating system
+.DS_Store
+Thumbs.db

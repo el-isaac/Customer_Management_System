@@ -1,44 +1,71 @@
+/* ==========================================================================
+   F&R Clean - application stylesheet
+
+   1  Theme (colors)          7  Lists & scrollbars
+   2  Base & typography       8  Feedback labels
+   3  Surfaces                9  Charts
+   4  Buttons                 10 Footer / social icons
+   5  Form controls           11 Popups, tooltips, dialogs
+   6  Tables
+   ========================================================================== */
 
 
-
-
-
-.root{
+/* 1. THEME ---------------------------------------------------------------
+   Change a color here and it changes everywhere.                           */
+.root {
+    /* surfaces */
     -main-color: #E0E5EC;
     -accent-color: #FFFFFF;
-    -title-color: black;
     -input-color: #E0E5EC;
-    -fix-font-family: "System";
+
+    /* text */
+    -title-color: #1F2933;
+    -text-color: #1F2933;
+    -muted-color: #5B6573;
+
+    /* button gradients (start -> end) */
+    -blue-start: #3B82F6;
+    -blue-end: #1D4ED8;
+    -navy-start: #0B3D91;
+    -navy-end: #001F3F;
+    -green-start: #34A874;
+    -green-end: #1F7A50;
+    -red-start: #E05252;
+    -red-end: #B83A3A;
+
+    /* scrollbar / selection helpers */
+    -scroll-thumb: #9DB4CF;
+    -scroll-thumb-hover: #7F9BBF;
+    -row-hover: rgba(37, 99, 235, 0.08);
+    -row-selected: rgba(37, 99, 235, 0.16);
+
+    -fx-background-color: -main-color;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+
+/* 2. BASE & TYPOGRAPHY --------------------------------------------------- */
+.root-pane {
     -fx-background-color: -main-color;
 }
 
-.page-title{
+.page-title {
     -fx-text-fill: -title-color;
     -fx-font-size: 26px;
     -fx-font-weight: bold;
 }
 
-.label{
-    -fx-text-fill: black;
+.label {
+    -fx-text-fill: -text-color;
 }
-.section-label{
+
+.section-label {
     -fx-text-fill: #333333;
     -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
 
-.card{
-    -fx-text-fill: #444444;
-    -fx-background-color: -main-color;
-    -fx-padding: 10px;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-background-radius: 10;
-    -fx-background-insets: 0;
-    -fx-faint-focus-color: transparent;
-    -fx-focus-color: transparent;
-}
-
+/* big faded brand text (watermark) */
 .logo {
     -fx-text-fill: -main-color;
     -fx-padding: 30;
@@ -46,12 +73,16 @@
     -fx-font-weight: bold;
 }
 
-.primary{
+
+/* 3. SURFACES ------------------------------------------------------------ */
+/* Note: the soft shadows of these surfaces come from NeumorphismUtil (Java).
+   Do not add -fx-effect to classes of nodes that use it - CSS would override the Java effect. */
+.primary {
     -fx-background-color: -main-color;
     -fx-background-radius: 10;
     -fx-border-width: 0;
     -fx-padding: 10px;
-    -fx-prompt-text-fill: gray;
+    -fx-prompt-text-fill: #7B8794;
 
     -fx-background-insets: 0;
     -fx-faint-focus-color: transparent;
@@ -61,102 +92,196 @@
 .form {
     -fx-background-color: -main-color;
     -fx-background-radius: 10;
-    -fx-padding: 10px;
     -fx-border-radius: 10;
+    -fx-padding: 10px;
 }
 
-.scroll-pane{
+.card {
+    -fx-text-fill: #444444;
     -fx-background-color: -main-color;
-}
-
-.scroll-pane .scroll-bar:vertical,
-.scroll-pane .scroll-bar:horizontal{
-    -fx-background-color: transparent;
-}
-
-.scroll-pane .viewport{
-    -fx-background-color: transparent;
-}
-
-.scroll-pane .scroll-bar .thumb{
-    -fx-background-color: #8bafca;
     -fx-background-radius: 10;
-}
-
-.sidebar-button{
-    -fx-background-color: -main-color;
+    -fx-background-insets: 0;
     -fx-padding: 10px;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-background-radius: 20;
-    -fx-background-insets: 0;
     -fx-faint-focus-color: transparent;
     -fx-focus-color: transparent;
 }
 
+.scroll-pane {
+    -fx-background-color: -main-color;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
 
-.back-button{
-    -fx-background-color: linear-gradient(to right, #0b3d91, #001f3f);
-    -fx-text-fill: #66ffff;
+.scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
 
+.sidebar-button {
+    -fx-background-color: -main-color;
+    -fx-background-radius: 20;
+    -fx-background-insets: 0;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-color;
+    -fx-alignment: CENTER-LEFT;
+    -fx-faint-focus-color: transparent;
+    -fx-focus-color: transparent;
+}
+
+.sidebar-button:hover {
+    -fx-text-fill: linear-gradient(to right, #4169E1, #00BFFF, #4169E1);
+}
+
+/* 4. BUTTONS ------------------------------------------------------------- */
+.button-save,
+.button-update,
+.button-danger,
+.back-button {
     -fx-background-radius: 12;
     -fx-padding: 10 18;
     -fx-font-size: 14px;
-}
-
-.back-button:hover{
-   -fx-background-color: linear-gradient(to right, #1e5ed6, #003366);
-       -fx-text-fill: #66ffff;
-}
-
-.button-danger{
-    -fx-background-color: linear-gradient(to right, #e05252, #b83a3a);
+    -fx-font-weight: bold;
     -fx-text-fill: white;
-        -fx-background-radius: 12;
-        -fx-padding: 10 18;
-        -fx-font-size: 14px;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(70, 90, 120, 0.35), 6, 0.1, 0, 2);
 }
 
+.button-save   { -fx-background-color: linear-gradient(to right, -green-start, -green-end); }
+.button-update { -fx-background-color: linear-gradient(to right, -blue-start, -blue-end); }
+.button-danger { -fx-background-color: linear-gradient(to right, -red-start, -red-end); }
+.back-button   { -fx-background-color: linear-gradient(to right, -navy-start, -navy-end); }
 
+.button-save:hover   { -fx-background-color: linear-gradient(to right, derive(-green-start, 12%), derive(-green-end, 12%)); }
+.button-update:hover { -fx-background-color: linear-gradient(to right, derive(-blue-start, 12%), derive(-blue-end, 12%)); }
+.button-danger:hover { -fx-background-color: linear-gradient(to right, derive(-red-start, 12%), derive(-red-end, 12%)); }
+.back-button:hover   { -fx-background-color: linear-gradient(to right, derive(-navy-start, 18%), derive(-navy-end, 18%)); }
 
-.button-danger:hover{
- -fx-background-color: linear-gradient(to right, #ff6b6b, #c94444);
+.button-save:pressed,
+.button-update:pressed,
+.button-danger:pressed,
+.back-button:pressed {
+    -fx-translate-y: 1;
+    -fx-effect: dropshadow(gaussian, rgba(70, 90, 120, 0.22), 3, 0.1, 0, 1);
 }
 
+.button-save:disabled,
+.button-update:disabled,
+.button-danger:disabled,
+.back-button:disabled {
+    -fx-opacity: 0.45;
+    -fx-effect: null;
+}
+
+/* generic "warning" (red) - works for buttons */
 .warning {
-    -fx-background-color: linear-gradient(to right, #e05252, #b83a3a);
+    -fx-background-color: linear-gradient(to right, -red-start, -red-end);
     -fx-text-fill: white;
 }
 
 .warning:hover {
-   -fx-background-color: linear-gradient(to right, #ff6b6b, #c94444 );
+    -fx-background-color: linear-gradient(to right, derive(-red-start, 12%), derive(-red-end, 12%));
 }
 
-.button-save{
-    -fx-background-color: linear-gradient(to right, #48b379, #2a6b45);
-        -fx-text-fill: white;
-
-            -fx-background-radius: 12;
-            -fx-padding: 10 18;
-            -fx-font-size: 14px;
+/* round "-" button in lists */
+.remove-btn {
+    -fx-background-color: -main-color;
+    -fx-text-fill: #C0392B;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 14px;
+    -fx-min-width: 28px;
+    -fx-min-height: 28px;
+    -fx-max-width: 28px;
+    -fx-max-height: 28px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
 }
 
-.button-save:hover {
-    -fx-background-color: linear-gradient(to bottom right, #50c18b, #32a05a);
+.remove-btn:hover {
+    -fx-background-color: #D6DCE3;
+    -fx-text-fill: #E74C3C;
 }
 
-.button-update {
-   -fx-background-color: linear-gradient(to right, #80cfff, #4da6ff);
-       -fx-background-radius: 12;
-       -fx-padding: 10 20;
-       -fx-text-fill: white;
-}
-.button-update:hover {
-    -fx-background-color: linear-gradient(to right, #99d9ff, #5db3ff);
+
+/* 5. FORM CONTROLS ------------------------------------------------------- */
+/* subtle highlight while typing (no border = no layout shift) */
+.text-field:focused,
+.text-area:focused,
+.combo-box:focused,
+.date-picker:focused {
+    -fx-background-color: derive(-main-color, 5%);
 }
 
-.table-view{
-    -fx-table-cell-border-color: #bbbbbb;
+/* multi-line input: no white inner box */
+.text-area,
+.text-area .viewport,
+.text-area .content {
+    -fx-background-color: transparent;
+}
+
+.text-area {
+    -fx-text-fill: -text-color;
+}
+
+/* combo boxes */
+.combo-box-base .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.combo-box-base .arrow {
+    -fx-background-color: -muted-color;
+}
+
+/* date picker */
+.date-picker {
+    -fx-background-color: -main-color;
+}
+
+.date-picker .arrow-button {
+    -fx-background-color: #CDD5E0;
+    -fx-background-radius: 8;
+}
+
+.date-picker .text-field {
+    -fx-border-radius: 10px;
+    -fx-padding: 5px;
+    -fx-background-color: transparent;
+    -fx-text-fill: #000000;
+    -fx-control-inner-background: -accent-color;
+}
+
+/* check box */
+.check-box {
+    -fx-text-fill: -text-color;
+    -fx-cursor: hand;
+}
+
+.check-box .box {
+    -fx-background-color: -main-color;
+    -fx-background-radius: 5;
+    -fx-border-color: #9AA8BB;
+    -fx-border-radius: 5;
+    -fx-border-width: 1.5;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -blue-end;
+    -fx-border-color: -blue-end;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: white;
+}
+
+
+/* 6. TABLES -------------------------------------------------------------- */
+.table-view {
+    -fx-table-cell-border-color: #C9D1DC;
     -fx-background-color: -main-color;
     -fx-border-color: transparent;
     -fx-background-radius: 12;
@@ -165,42 +290,51 @@
     -fx-control-inner-background: transparent;
 }
 
-
-.table-view .scroll-bar:vertical,
-.table-view .scroll-bar:horizontal{
+.table-view .column-header-background {
     -fx-background-color: transparent;
+    -fx-border-color: #BBBBBB;
+    -fx-border-width: 0 0 1 0;
 }
 
-.table-view .scroll-bar .thumb{
-    -fx-background-color: #8bafca;
-    -fx-background-radius: 10;
-}
 .table-view .column-header,
-.table-view .column-header .label{
+.table-view .column-header .label {
     -fx-background-color: transparent;
-    -fx-text-fill: #000000;
+    -fx-text-fill: -text-color;
     -fx-font-size: 14px;
+    -fx-font-weight: bold;
     -fx-padding: 5px;
     -fx-background-radius: 12;
 }
 
-.table-view .column-header-background{
+.table-view .filler,
+.table-view .corner {
     -fx-background-color: transparent;
-    -fx-border-color: #bbbbbb;
-    -fx-border-width: 0 0 1 0;
 }
 
-.table-row-cell{
+.table-view .placeholder .label {
+    -fx-text-fill: -muted-color;
+}
+
+.table-row-cell {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-padding: 0px;
 }
 
-.table-row-cell:hover{
-    -fx-background-color: #E6C200;
+/* order matters: zebra -> hover -> selected */
+.table-row-cell:filled:odd {
+    -fx-background-color: rgba(255, 255, 255, 0.25);
 }
 
-.table-cell{
+.table-row-cell:filled:hover {
+    -fx-background-color: -row-hover;
+}
+
+.table-row-cell:filled:selected {
+    -fx-background-color: -row-selected;
+}
+
+.table-cell {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-padding: 5px;
@@ -208,77 +342,25 @@
     -fx-font-size: 13px;
 }
 
-.date-picker{
-    -fx-background-color: -main-color;
-}
-
-.date-picker .arrow-button{
-    -fx-background-color: #C8E6C9;
-}
-
-.date-picker .text-field{
-    -fx-border-radius: 10px;
-    -fx-padding: 5px;
-    -fx-background-color: transparent;
+.table-row-cell:filled:selected .table-cell {
     -fx-text-fill: #000000;
-    -fx-control-inner-background: -accent-color;
 }
 
 
-.remove-btn {
-    -fx-background-color: -main-color;
-    -fx-text-fill: #c0392b;
-    -fx-font-size: 18px;
-    -fx-font-weight: bold;
-    -fx-background-radius: 50%;
-    -fx-min-width: 28px;
-    -fx-min-height: 28px;
-    -fx-max-width: 28px;
-    -fx-max-height: 28px;
-    -fx-padding: 0;
-}
-
-.remove-btn:hover {
-    -fx-background-color: #d6dce3;
-    -fx-text-fill: #e74c3c;
-}
-
+/* 7. LISTS & SCROLLBARS -------------------------------------------------- */
 .list-view {
     -fx-background-color: -main-color;
     -fx-background-radius: 10;
+    -fx-background-insets: 0;
     -fx-font-size: 14px;
     -fx-border-width: 0;
     -fx-padding: 10px;
-    -fx-background-insets: 0;
     -fx-faint-focus-color: transparent;
     -fx-focus-color: transparent;
 }
 
-.list-view .scroll-bar:vertical{
-    -fx-background-color: transparent;
-}
-.list-view .scroll-bar:vertical .thumb {
-    -fx-background-color: -main-color;
-    -fx-background-radius: 10;
-
-
-}
-
-.list-view .scroll-bar:vertical .thumb:hover {
-    -fx-background-color: -main-color;
-}
-/* Normal cells */
 .list-cell {
     -fx-background-color: transparent;
-    -fx-text-fill: #000000;
-}
-
-
-.list-cell:filled:selected,
-.list-cell:filled:selected:hover,
-.list-view:focused .list-cell:filled:selected {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
     -fx-text-fill: #000000;
 }
 
@@ -287,88 +369,168 @@
     -fx-background-color: transparent;
 }
 
-.success-message {
-    -fx-background-color: transparent;       /* base light color */
-    -fx-background-radius: 15;
-    -fx-padding: 15 20;
-
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-text-fill: linear-gradient(to right, #0b3d91, #001f3f);
+.list-cell:filled:hover {
+    -fx-background-color: -row-hover;
 }
 
-.total-label{
-    -fx-background-color: -main-color;
-    -fx-text-fill: #001f3f;
+.list-cell:filled:selected,
+.list-cell:filled:selected:hover,
+.list-view:focused .list-cell:filled:selected {
+    -fx-background-color: -row-selected;
+    -fx-background-insets: 0;
+    -fx-text-fill: #000000;
+}
+
+/* slim, modern scrollbars everywhere (no arrow buttons) */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.scroll-bar:vertical   { -fx-pref-width: 12; }
+.scroll-bar:horizontal { -fx-pref-height: 12; }
+
+.scroll-bar > .track,
+.scroll-bar > .track-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar > .thumb {
+    -fx-background-color: -scroll-thumb;
+    -fx-background-radius: 10;
+    -fx-background-insets: 0;
+}
+
+.scroll-bar > .thumb:hover {
+    -fx-background-color: -scroll-thumb-hover;
+}
+
+.scroll-bar > .increment-button,
+.scroll-bar > .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+}
+
+.scroll-bar > .increment-button > .increment-arrow,
+.scroll-bar > .decrement-button > .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+
+/* 8. FEEDBACK LABELS ----------------------------------------------------- */
+.success-message {
+    -fx-background-color: transparent;
+    -fx-background-radius: 15;
+    -fx-padding: 15 20;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
+    -fx-text-fill: #1F7A50;
+}
+
+.total-label {
+    -fx-background-color: -main-color;
     -fx-background-radius: 12;
     -fx-padding: 10 18;
     -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #001F3F;
 }
 
-.bar-chart{
+
+/* 9. CHARTS -------------------------------------------------------------- */
+.bar-chart {
     -fx-background-color: -main-color;
     -fx-background-radius: 10;
+    -fx-background-insets: 0;
     -fx-border-width: 0;
     -fx-padding: 10px;
-
-    -fx-background-insets: 0;
     -fx-faint-focus-color: transparent;
     -fx-focus-color: transparent;
 }
+
 .bar-chart .chart-plot-background {
     -fx-background-color: transparent;
 }
-.bar-chart .chart-bar{
+
+.bar-chart .chart-bar {
     -fx-background-radius: 6px;
 }
 
-.bar-chart .chart-title {
+.chart-title {
     -fx-text-fill: #333333;
     -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
-.bar-chart .axis-label {
+.axis-label {
     -fx-text-fill: #555555;
     -fx-font-size: 14px;
 }
 
-
-
-.developer-label{
-    -fx-font-family: 'System';
-    -fx-font-size: 12px;
-    -fx-text-fill: #555555;
+.axis {
+    -fx-tick-label-fill: #4B5563;
 }
 
+.chart-horizontal-grid-lines,
+.chart-vertical-grid-lines {
+    -fx-stroke: #CFD6E0;
+}
+
+/* shared chart palette (8 colors): blue, amber, green, red, purple, teal, pink, slate */
+.default-color0.chart-bar { -fx-bar-fill: #2563EB; }
+.default-color1.chart-bar { -fx-bar-fill: #F59E0B; }
+.default-color2.chart-bar { -fx-bar-fill: #16A34A; }
+.default-color3.chart-bar { -fx-bar-fill: #DC2626; }
+.default-color4.chart-bar { -fx-bar-fill: #7C3AED; }
+.default-color5.chart-bar { -fx-bar-fill: #0D9488; }
+.default-color6.chart-bar { -fx-bar-fill: #DB2777; }
+.default-color7.chart-bar { -fx-bar-fill: #64748B; }
+
+.default-color0.chart-pie { -fx-pie-color: #2563EB; }
+.default-color1.chart-pie { -fx-pie-color: #F59E0B; }
+.default-color2.chart-pie { -fx-pie-color: #16A34A; }
+.default-color3.chart-pie { -fx-pie-color: #DC2626; }
+.default-color4.chart-pie { -fx-pie-color: #7C3AED; }
+.default-color5.chart-pie { -fx-pie-color: #0D9488; }
+.default-color6.chart-pie { -fx-pie-color: #DB2777; }
+.default-color7.chart-pie { -fx-pie-color: #64748B; }
+
+.default-color0.chart-legend-item-symbol { -fx-background-color: #2563EB; }
+.default-color1.chart-legend-item-symbol { -fx-background-color: #F59E0B; }
+.default-color2.chart-legend-item-symbol { -fx-background-color: #16A34A; }
+.default-color3.chart-legend-item-symbol { -fx-background-color: #DC2626; }
+.default-color4.chart-legend-item-symbol { -fx-background-color: #7C3AED; }
+.default-color5.chart-legend-item-symbol { -fx-background-color: #0D9488; }
+.default-color6.chart-legend-item-symbol { -fx-background-color: #DB2777; }
+.default-color7.chart-legend-item-symbol { -fx-background-color: #64748B; }
+
+
+/* 10. FOOTER / SOCIAL ICONS ---------------------------------------------- */
 .bottom-bar {
     -fx-background-color: transparent;
     -fx-padding: 10 0 10 0;
 }
 
-/* Developer text */
 .developer-label {
+    -fx-font-family: "System";
     -fx-font-size: 13px;
-    -fx-text-fill: #888888;
-    -fx-font-weight: 500;
+    -fx-text-fill: -muted-color;
 }
 
-
+/* the cursor is set in code, only for icons that really open a link */
 .social-icon {
     -fx-background-color: -main-color;
     -fx-background-radius: 6px;
     -fx-padding: 8;
-    -fx-cursor: hand;
-    -fx-transition: 0.2s ease-in-out;
-
     -fx-alignment: center;
 }
 
-
 .social-icon:hover {
-    -fx-background-color: -main-color;
-
     -fx-scale-x: 1.08;
     -fx-scale-y: 1.08;
 }
@@ -378,3 +540,70 @@
     -fx-scale-y: 0.96;
 }
 
+
+/* 11. POPUPS, TOOLTIPS, DIALOGS ------------------------------------------ */
+.tooltip {
+    -fx-background-color: #1F2933;
+    -fx-background-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-padding: 6 10;
+}
+
+.context-menu {
+    -fx-background-color: #EEF1F6;
+    -fx-background-radius: 8;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(70, 90, 120, 0.35), 10, 0.1, 0, 3);
+}
+
+.menu-item .label {
+    -fx-text-fill: -text-color;
+}
+
+.menu-item:focused {
+    -fx-background-color: #D9E2F1;
+}
+
+.menu-item:focused .label {
+    -fx-text-fill: -text-color;
+}
+
+/* delete entry in the right-click menu (the code uses the class "Warnung") */
+.menu-item.Warnung .label,
+.menu-item.warning .label {
+    -fx-text-fill: #C0392B;
+}
+
+.menu-item.Warnung:focused,
+.menu-item.warning:focused {
+    -fx-background-color: #C0392B;
+}
+
+.menu-item.Warnung:focused .label,
+.menu-item.warning:focused .label {
+    -fx-text-fill: white;
+}
+
+/* alerts / dialogs (only if the stylesheet is added to the dialog pane) */
+.dialog-pane {
+    -fx-background-color: -main-color;
+}
+
+.dialog-pane > .content.label {
+    -fx-text-fill: -text-color;
+    -fx-font-size: 14px;
+}
+
+.dialog-pane .button {
+    -fx-background-color: linear-gradient(to right, -blue-start, -blue-end);
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 18;
+    -fx-cursor: hand;
+}
+
+.dialog-pane .button:hover {
+    -fx-background-color: linear-gradient(to right, derive(-blue-start, 12%), derive(-blue-end, 12%));
+}
