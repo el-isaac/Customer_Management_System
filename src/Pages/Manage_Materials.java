@@ -40,7 +40,7 @@ public class Manage_Materials {
         topBar.getStyleClass().add("primary");
         NeumorphismUtil.apply(topBar, false);
 
-        Label title = new Label("Material verwalten");
+        Label title = new Label("Manage Materials");
         title.getStyleClass().add("page-title");
 
         Button btnHome = new Button("← Home");
@@ -49,7 +49,7 @@ public class Manage_Materials {
             SceneManager.showScene(new HomePage().getScene());
         });
 
-        txt_search = createTextField("Suchen...");
+        txt_search = createTextField("Search by name or type...");
         txt_search.setMaxWidth(300);
         txt_search.setMinWidth(200);
         txt_search.textProperty().addListener((observable, oldvalue, newValue) ->{
@@ -71,16 +71,16 @@ public class Manage_Materials {
         VBox.setVgrow(form, Priority.ALWAYS);
         NeumorphismUtil.apply(form, false);
 
-        txt_name = createTextField("Materialname");
-        txt_type = createTextField("materialtyp");
-        txt_quantity = createTextField("Menge");
-        txt_price = createTextField("Stückpreis €");
+        txt_name = createTextField("Material Name");
+        txt_type = createTextField("Type");
+        txt_quantity = createTextField("Quantity");
+        txt_price = createTextField("Unit Price $");
 
         HBox buttonBar = new HBox(10);
         buttonBar.setAlignment(Pos.CENTER);
-        Button btnAdd = new Button("Hinzufügen");
-        Button btnUpdate = new Button("Akutualisieren");
-        Button btnDelete = new Button("Löschen");
+        Button btnAdd = new Button("Add");
+        Button btnUpdate = new Button("Update");
+        Button btnDelete = new Button("Delete");
 
         btnAdd.getStyleClass().add("button-save");
         btnUpdate.getStyleClass().add("button-update");
@@ -104,11 +104,11 @@ public class Manage_Materials {
         idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
         TableColumn<Material, String> nameCol = new TableColumn<>("Name");
         nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
-        TableColumn<Material, String> typeCol = new TableColumn<>("Typ");
+        TableColumn<Material, String> typeCol = new TableColumn<>("Type");
         typeCol.setCellValueFactory(new PropertyValueFactory<>("type"));
-        TableColumn<Material, Integer> quantityCol = new TableColumn<>("Menge");
+        TableColumn<Material, Integer> quantityCol = new TableColumn<>("Quantity");
         quantityCol.setCellValueFactory(new PropertyValueFactory<>("quantity"));
-        TableColumn<Material, BigDecimal> priceCol = new TableColumn<>("Preis €");
+        TableColumn<Material, BigDecimal> priceCol = new TableColumn<>("Price $");
         priceCol.setCellValueFactory(new PropertyValueFactory<>("price"));
         formatAsCurrency(priceCol);
 
@@ -250,20 +250,13 @@ public class Manage_Materials {
 
     // ---------- Add Material ----------
     private void addMaterialAsync() {
-
-        // prevent adding a new material while editing an existing one
-        if(table.getSelectionModel().getSelectedItem() != null){
-            showAlert(Alert.AlertType.WARNING,"Warnung", "Sie bearbeiten gerade ein Material. Bitte aktualisieren oder löschen Sie es, bevor Sie ein neues Material hinzufügen.");
-            return;
-        }
-
         String name = txt_name.getText().trim();
         String type = txt_type.getText().trim();
         String quantityStr = txt_quantity.getText().trim();
         String priceStr = txt_price.getText().trim();
 
         if (name.isEmpty() || priceStr.isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Ungültige Eingabe", "Materialname und Preis sind Pflichtfelder.");
+            showAlert(Alert.AlertType.WARNING, "Validation Error", "Name and Price fields are required");
             return;
         }
 
@@ -273,7 +266,7 @@ public class Manage_Materials {
             price = new BigDecimal(priceStr);
             quantity = Integer.parseInt(quantityStr);
         } catch (NumberFormatException e) {
-            showAlert(Alert.AlertType.ERROR, "Ungültige Eingabe", "Preis und Menge müssen gültige Zahlen sein.");
+            showAlert(Alert.AlertType.ERROR, "Invalid Input", "Price and quantity must be a number");
             return;
         }
 
@@ -294,12 +287,12 @@ public class Manage_Materials {
         };
 
         task.setOnSucceeded(e -> {
-            showMessage("Das Material wurde erfolgreich hinzugefügt!");
+            showMessage("Material added successfully!");
             clearForm();
             loadMaterialsAsync();
         });
 
-        task.setOnFailed(e -> showAlert(Alert.AlertType.ERROR, "Datenbankfehler", task.getException().getMessage()));
+        task.setOnFailed(e -> showAlert(Alert.AlertType.ERROR, "Database Error", task.getException().getMessage()));
 
         new Thread(task).start();
     }
@@ -308,7 +301,7 @@ public class Manage_Materials {
     private void updateMaterialAsync() {
         Material selected = table.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            showAlert(Alert.AlertType.WARNING, "Keine Auswahl", "Bitte wählen Sie zuerst ein Material aus.");
+            showAlert(Alert.AlertType.WARNING, "Selection Error", "No material selected");
             return;
         }
 
@@ -318,7 +311,7 @@ public class Manage_Materials {
         String priceStr = txt_price.getText().trim();
 
         if (name.isEmpty() || priceStr.isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Ungültige Eingabe", "Materialname und Preis sind Pflichtfelder.");
+            showAlert(Alert.AlertType.WARNING, "Validation Error", "Name and Price are required");
             return;
         }
 
@@ -328,7 +321,7 @@ public class Manage_Materials {
             quantity = Integer.parseInt(quantityStr);
             price = new BigDecimal(priceStr);
         } catch (NumberFormatException e) {
-            showAlert(Alert.AlertType.ERROR, "Ungültige Eingabe", "PPreis und Menge müssen gültige Zahlen sein.");
+            showAlert(Alert.AlertType.ERROR, "Invalid Input", "Price and quantity must be a number");
             return;
         }
 
@@ -350,7 +343,7 @@ public class Manage_Materials {
         };
 
         task.setOnSucceeded(e -> {
-            showMessage("Das Material wurde erfolgreich aktualisiert!");
+            showMessage("Material updated successfully!");
             clearForm();
             loadMaterialsAsync();
         });
@@ -364,11 +357,11 @@ public class Manage_Materials {
     private void deleteMaterialAsync() {
         Material selected = table.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            showAlert(Alert.AlertType.WARNING, "Keine Auswahl", "Bitte wählen Sie zuerst ein Material aus.");
+            showAlert(Alert.AlertType.WARNING, "Selection Error", "No material selected");
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Möchten Sie dieses Material wirklich löschen?", ButtonType.YES, ButtonType.NO);
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to delete this material?", ButtonType.YES, ButtonType.NO);
         confirm.showAndWait();
         if (confirm.getResult() != ButtonType.YES) return;
 
@@ -385,7 +378,7 @@ public class Manage_Materials {
         };
 
         task.setOnSucceeded(e -> {
-            showMessage("Das Material wurde erfolgreich gelöscht!");
+            showMessage("Material deleted successfully!");
             clearForm();
             loadMaterialsAsync();
         });

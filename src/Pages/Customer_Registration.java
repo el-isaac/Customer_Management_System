@@ -49,10 +49,10 @@ public class Customer_Registration {
             SceneManager.showScene(new HomePage().getScene());
         });
 
-        Label title = new Label("Kunden verwalten");
+        Label title = new Label("Customer Management");
         title.getStyleClass().add("page-title");
 
-        txt_search = createTextField("Suchen...");
+        txt_search = createTextField("Search by name or last name...");
         NeumorphismUtil.apply(txt_search, true);
         txt_search.setMaxWidth(300);
         txt_search.setMinWidth(200);
@@ -76,53 +76,67 @@ public class Customer_Registration {
         //formBox.setMaxWidth(Double.MAX_VALUE);
 
 
-        txt_name = createTextField("");
-        txt_lastName = createTextField("");
-        txt_street = createTextField("");
-        txt_hNo = createTextField("");
-        txt_city = createTextField("");
-        txt_zip = createTextField("");
-        txt_contact = createTextField("");
-        txt_email = createTextField("");
+        txt_name = createTextField("First Name...");
+        txt_lastName = createTextField("Last Name...");
+        txt_street = createTextField("Street...");
+        txt_hNo = createTextField("House No...");
+        txt_city = createTextField("City...");
+        txt_zip = createTextField("ZIP Code...");
+        txt_contact = createTextField("Contact...");
+        txt_email = createTextField("Email...");
 
         // ZIP Code formatting
-        txt_zip.textProperty().addListener((obs, oldVal, newVal) ->{
-            // Allow only digits
-            String digits = newVal.replaceAll("[^0-9]", "");
-
-            // German ZIP code 5 digits
-            if(digits.length() > 5){
-                digits = digits.substring(0, 5);
+        txt_zip.textProperty().addListener((obs, oldVal, newVal) -> {
+            String digits = newVal.replaceAll("\\s+", "");
+            if (digits.length() > 9) {
+                digits = digits.substring(0, 9);
             }
-            if(!digits.equals(newVal)){
+
+            StringBuilder formatted = new StringBuilder();
+
+            for (int i = 0; i < digits.length(); i++) {
+                if (i > 0 && i % 3 == 0){
+                    formatted.append(" ");
+                }
+                formatted.append(digits.charAt(i));
+            }
+
+            String result = formatted.toString();
+
+            if (!formatted.toString().equals(newVal)) {
                 int caretPos = txt_zip.getCaretPosition();
-                txt_zip.setText(digits);
-                txt_zip.positionCaret(Math.min(caretPos, digits.length()));
+                txt_zip.setText(result);
+                txt_zip.positionCaret(Math.min(caretPos, result.length()));
             }
         });
 
         // Contact formatting
         txt_contact.textProperty().addListener((obs, oldVal, newVal) -> {
 
-            // Keep digits and an optional leading +
-            String digits = newVal.replaceAll("[^0-9]", "");
+            String digits = newVal.replaceAll("\\D", "");
 
-            if(digits.length() > 15){
-                digits = digits.substring(0, 15);
+            if (digits.length() > 10){
+                digits = digits.substring(0, 10);
+            }
+            StringBuilder formatted = new StringBuilder();
+
+            if (!digits.isEmpty()){
+                formatted.append("(");
+            }
+            for (int i = 0; i < digits.length(); i++) {
+                if (i == 3) {
+                    formatted.append(")");
+                }
+                formatted.append(digits.charAt(i));
             }
 
-            String result = digits;
+            String result = formatted.toString();
 
-            // Preserve intermational country code
-            if(newVal.startsWith("+")){
-                result = "+" + digits;
-            }
-
-            if(!result.equals(newVal)){
+            if (!result.equals(newVal)) {
                 int caretPos = txt_contact.getCaretPosition();
                 txt_contact.setText(result);
                 txt_contact.positionCaret(Math.min(caretPos, result.length()));
-                }
+            }
         });
 
         message = new Label("");
@@ -132,26 +146,26 @@ public class Customer_Registration {
         buttonBox.setAlignment(Pos.CENTER);
 
         // Use existing CSS classes: primary, secondary, danger
-        Button btn_add = createActionButton("registerieren", "save");
+        Button btn_add = createActionButton("Register", "save");
         btn_add.setOnAction(e -> handleRegister());
 
-        Button btn_update = createActionButton("aktuelisieren", "update");
+        Button btn_update = createActionButton("Update", "update");
         btn_update.setOnAction(e -> handleUpdate());
 
-        Button btn_delete = createActionButton("löschen", "danger");
+        Button btn_delete = createActionButton("Delete", "danger");
         btn_delete.setOnAction(e -> handleDelete());
 
         buttonBox.getChildren().addAll(btn_add, btn_update, btn_delete);
 
         formBox.getChildren().addAll(
-                new Label("Vorname"), txt_name,
-                new Label("Nachname"), txt_lastName,
-                new Label("Straße"), txt_street,
-                new Label("Hausnummer"), txt_hNo,
-                new Label("Stadt"), txt_city,
-                new Label("PLZ"), txt_zip,
-                new Label("Telefonnummer"), txt_contact,
-                new Label("E-Mail"), txt_email,
+                new Label("First Name"), txt_name,
+                new Label("Last Name"), txt_lastName,
+                new Label("Street"), txt_street,
+                new Label("House No"), txt_hNo,
+                new Label("City"), txt_city,
+                new Label("ZIP"), txt_zip,
+                new Label("Contact"), txt_contact,
+                new Label("Email"), txt_email,
                 buttonBox, message
         );
 
@@ -174,15 +188,15 @@ public class Customer_Registration {
         idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
         idCol.setMaxWidth(40);
 
-        TableColumn<Register, String> nameCol = new TableColumn<>("Vorname");
+        TableColumn<Register, String> nameCol = new TableColumn<>("Name");
         nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
         nameCol.setMinWidth(100);
 
-        TableColumn<Register, String> lastCol = new TableColumn<>("Nachname");
+        TableColumn<Register, String> lastCol = new TableColumn<>("Last Name");
         lastCol.setCellValueFactory(new PropertyValueFactory<>("lastName"));
         lastCol.setMinWidth(100);
 
-        TableColumn<Register, String> addressCol = new TableColumn<>("Adresse");
+        TableColumn<Register, String> addressCol = new TableColumn<>("Address");
         addressCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getAddress()));
         addressCol.setMinWidth(200);
 
@@ -190,7 +204,7 @@ public class Customer_Registration {
         emailCol.setCellValueFactory(new PropertyValueFactory<>("email"));
         emailCol.setMinWidth(170);
 
-        TableColumn<Register, String> contactCol = new TableColumn<>("Tel:");
+        TableColumn<Register, String> contactCol = new TableColumn<>("Contact");
         contactCol.setCellValueFactory(new PropertyValueFactory<>("contact"));
         contactCol.setMinWidth(60);
 
@@ -254,15 +268,8 @@ public class Customer_Registration {
     }
 
     private void handleRegister() {
-
-        // prevent adding a new customer while editing an existing one
-        if(tbl_customer.getSelectionModel().getSelectedItem() != null){
-            showError("Warnung", "Sie bearbeiten gerade einen Kunden. Bitte aktualisieren oder löschen Sie ihn, bevor Sie einen neuen Kunden registrieren.");
-            return;
-        }
-
         if (txt_name.getText().isEmpty() || txt_lastName.getText().isEmpty()) {
-            showError("Ungültige Eingabe", "Bitte füllen Sie alle Pflichtfelder aus.");
+            showError("Invalid Entry", "Please fill all required fields.");
         } else {
             Task<Boolean> task = new Task<>() {
                 @Override
@@ -271,10 +278,10 @@ public class Customer_Registration {
             task.setOnSucceeded(e -> {
                 if (task.getValue()) {
                     refreshTable();
-                    message.setText("Kunde erfolgreich registriert!");
+                    message.setText("Customer Registered!");
                     clearFields();
                     autoClearMessage();
-                } else showError("Fehler", "Registrierung fehlgeschlagen.");
+                } else showError("Error", "Registration failed.");
             });
             new Thread(task).start();
         }
@@ -283,7 +290,7 @@ public class Customer_Registration {
     private void handleUpdate() {
         Register selected = tbl_customer.getSelectionModel().getSelectedItem();
         if (selected != null) {
-            Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Sind Sie sicher?", ButtonType.YES, ButtonType.NO);
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Update this record?", ButtonType.YES, ButtonType.NO);
             alert.setHeaderText(null);
             Optional<ButtonType> result = alert.showAndWait();
             if (result.isPresent() && result.get() == ButtonType.YES) {
@@ -294,10 +301,10 @@ public class Customer_Registration {
                 task.setOnSucceeded(e -> {
                     if (task.getValue()) {
                         refreshTable();
-                        message.setText("Kunde erfolgreich aktualisiert!");
+                        message.setText("Customer Updated!");
                         clearFields();
                         autoClearMessage();
-                    } else showError("Fehler", "Aktualisierung fehlgeschlagen.");
+                    } else showError("Error", "Update failed.");
                 });
                 new Thread(task).start();
             }
@@ -307,7 +314,7 @@ public class Customer_Registration {
     private void handleDelete() {
         Register selected = tbl_customer.getSelectionModel().getSelectedItem();
         if (selected != null) {
-            Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Sind Sie sicher?", ButtonType.YES, ButtonType.NO);
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Delete this customer?", ButtonType.YES, ButtonType.NO);
             alert.setHeaderText(null);
             Optional<ButtonType> result = alert.showAndWait();
             if (result.isPresent() && result.get() == ButtonType.YES) {
@@ -319,7 +326,7 @@ public class Customer_Registration {
                     if (task.getValue()) {
                         refreshTable();
                         clearFields();
-                        message.setText("Kunde erfolgreich gelöscht!");
+                        message.setText("Customer Deleted!");
                         autoClearMessage();
                     }
                 });

@@ -1,3 +1,4 @@
+
 package Pages;
 
 import java.io.File;
@@ -41,30 +42,30 @@ public class DatabaseConnection {
             }
             databaseDirectory =
                     appData
-                            + File.separator
-                            + APP_NAME
-                            + File.separator
-                            + "data";
+                    + File.separator
+                    + APP_NAME
+                    + File.separator
+                    + "data";
         }else if(os.contains("mac")){
 
             databaseDirectory =
                     System.getProperty("user.home")
-                            + File.separator
-                            + "Library"
-                            + File.separator
-                            + "Application Support"
-                            + File.separator
-                            + APP_NAME
-                            + File.separator
-                            + "data";
+                    + File.separator
+                    + "Library"
+                    + File.separator
+                    + "Application Support"
+                    + File.separator
+                    + APP_NAME
+                    + File.separator
+                    + "data";
         } else {
             // Linux / other Unix Systems
             databaseDirectory =
                     System.getProperty("user.home")
-                            + File.separator
-                            + ".customer_management_system"
-                            + File.separator
-                            + "data";
+                    + File.separator
+                    + ".customer_management_system"
+                    + File.separator
+                    + "data";
         }
 
         File directory = new File(databaseDirectory);
@@ -152,28 +153,15 @@ public class DatabaseConnection {
                         on delete set null
                 )
                 """;
-        String createExpensesTable = """
-                create table if not exists expenses (
-                    id int auto_increment primary key not null,
-                    description varchar(100) not null,
-                    category varchar(50) not null,
-                    amount decimal(10,2) not null,
-                    expense_date date not null,
-                    payment_method varchar(30),
-                    notes varchar(500)
-                )
-                """;
-
-        // try-with-resources so the connection is always closed
-        try (Connection conn = getConnection();
-             Statement stmt = conn.createStatement()) {
+        try {
 
             // create tables (does NOT affect existing tables)
+            Connection conn = getConnection();
+            Statement stmt = conn.createStatement();
             stmt.executeUpdate(createCustomerTable);
             stmt.executeUpdate(createMaterialTable);
             stmt.executeUpdate(createProjectTable);
             stmt.executeUpdate(createProjectMaterialTable);
-            stmt.executeUpdate(createExpensesTable);
 
             // database migration: add quantity column safely
             addQuantityColumnIntoMaterialTable(stmt);

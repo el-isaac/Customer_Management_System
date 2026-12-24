@@ -37,7 +37,7 @@ public class Inventory {
         NeumorphismUtil.apply(header, false);
         header.getStyleClass().add("primary");
 
-        Label title = new Label("Inventar");
+        Label title = new Label("Inventory");
         title.getStyleClass().add("page-title");
 
         Button btnBack = new Button("← Home");
@@ -47,7 +47,7 @@ public class Inventory {
         });
 
         txt_search = new TextField();
-        txt_search.setPromptText("Suchen...");
+        txt_search.setPromptText("Search by name or type...");
         txt_search.getStyleClass().add("primary");
         NeumorphismUtil.apply(txt_search, true);
         txt_search.setMaxWidth(300);
@@ -73,13 +73,13 @@ public class Inventory {
 
         TableColumn<Material, Integer> idCol = new TableColumn<>("ID");
         idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
-        TableColumn<Material, String> nameCol = new TableColumn<>("Name");
+        TableColumn<Material, String> nameCol = new TableColumn<>("name");
         nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
-        TableColumn<Material, String> typeCol = new TableColumn<>("Typ");
+        TableColumn<Material, String> typeCol = new TableColumn<>("Type");
         typeCol.setCellValueFactory(new PropertyValueFactory<>("type"));
-        TableColumn<Material, Integer> quantityCol = new TableColumn<>("Menge");
+        TableColumn<Material, Integer> quantityCol = new TableColumn<>("quantity");
         quantityCol.setCellValueFactory(new PropertyValueFactory<>("quantity"));
-        TableColumn<Material, BigDecimal> priceCol = new TableColumn<>("Preis$");
+        TableColumn<Material, BigDecimal> priceCol = new TableColumn<>("Price $");
         priceCol.setCellValueFactory(new PropertyValueFactory<>("price"));
         formatAsCurrency(priceCol);
 

@@ -14,7 +14,7 @@ public class Main extends Application {
         DatabaseConnection.setupDatabase();
         SceneManager.init(primaryStage);
 
-        SceneManager.getStage().setTitle("Rechnungsverwaltungssystem");
+        SceneManager.getStage().setTitle("TI Electric");
 
         // Launch HomePage with the primary stage
         HomePage home = new HomePage();
